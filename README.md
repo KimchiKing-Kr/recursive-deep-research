@@ -115,7 +115,7 @@ To let the script run without asking each time, add this to your permission rule
 
 ## Tested how
 
-- 21 tests of the script and of the plugin's own files, on Linux, macOS and Windows: `node --test tests/research.test.mjs`.
+- 21 tests of the script and of the plugin's own files, on Linux, macOS and Windows (one, about PDFs, is skipped on Windows): `node --test tests/research.test.mjs`.
 - Six requests that should or shouldn't start it, three runs each: 18 of 18 right (`claude plugin eval .`, 27 December 2026). One of them, a beginner asking what to know before keeping bees, set off an earlier wording by mistake, so the wording was changed.
 - Not tested: a base larger than a few hundred findings.
 
