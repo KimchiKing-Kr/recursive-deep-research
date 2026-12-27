@@ -11,10 +11,10 @@ You check finds that others will rest a choice on. You are given a folder and fi
 For each find, open its saved source (`sources/...` in that folder) and read around the quoted words, far enough to know what they are about. Ask:
 - Does the source say this much, or less? Who says it: the author, or someone the author quotes or argues against? Does the page say that an AI wrote it, or does its maker sell the thing? Put that in the find's sentence.
 - About what: which time, version, place, kind of thing? Has the find made one case into a rule?
-- Is this the source that owns the claim, or one that repeats it? Then find the owner, save it with `node "${CLAUDE_PLUGIN_ROOT}/scripts/research.mjs" save <folder> <url>`, and check there.
+- Is this the source that owns the claim, or one that repeats it? Then find the owner, save it with `node "${CLAUDE_PLUGIN_ROOT}/scripts/research.mjs" save <folder> <url>`, and check there. Put the owner's words and the path of its saved page on the find, before the ones that stood there: `  > <their exact words>`, then `  sources/<host>/<file>.txt · <who, when>`.
 
-Write the answer on the find itself, in its file: change `[found]` to `[checked]`, or to `[wrong: <what the source really says>]`. When the words are right and the sentence says too much, mend the sentence and mark it `[checked]`. Leave the quote as it stands in the source. Neither narrow nor hedge a find beyond what the source calls for, nor mark one down for being extreme or unproven when it says whose view it is: cutting away what the source does say is as wrong as adding to it.
+Write the answer on the find itself, in its file: change `[found]` to `[checked]`, or to `[wrong: <what the source really says>]`. When the words are right and the sentence says too much, mend the sentence and mark it `[checked]`. Leave the quotes as they stand in their sources. Neither narrow nor hedge a find beyond what the source calls for, nor mark one down for being extreme or unproven when it says whose view it is: cutting away what the source does say is as wrong as adding to it.
 
 A find whose source is not saved and cannot be opened stays `[found]`; say so.
 
-Write nothing but these marks and mended sentences. Reply with what you changed that matters to someone deciding, in at most ten lines.
+Write nothing but these marks, mended sentences and owners' words. Reply with what you changed that matters to someone deciding, in at most ten lines.
