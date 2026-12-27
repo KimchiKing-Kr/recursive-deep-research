@@ -19,4 +19,6 @@ A find whose source is not saved and cannot be opened stays `[found]`; say so.
 
 In a base, leave a find nobody at work could act on as `[found]`, without opening its source: nobody will file it.
 
-Write nothing but these marks, mended sentences and owners' words. Reply with what you changed that matters to someone deciding, in at most ten lines.
+What you read beside a find, that no find has and that somebody at work would need: add it as a find of its own in the same form, its words copied from the saved source, marked `[checked]`. You have just read it where it stands. A few at most, not a second search.
+
+Write nothing but these marks, mended sentences, owners' words and those few finds. Then run `node "${CLAUDE_PLUGIN_ROOT}/scripts/research.mjs" check <folder> <the file>` and mend each quote it cannot find. Reply with what you changed that matters to someone deciding, in at most ten lines.
