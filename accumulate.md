@@ -45,7 +45,7 @@ One subject, up to about 200 lines.
 One find is mostly one claim; what only explains or qualifies it goes in its record.
 
 ## Refining
-After a round's finds are checked, one `recursive-research:refiner` an area, told which finds of `finds/_sweep/` belong there. It alone writes that area's pages. Then run `compact`, and `check`: it names every checked find that is in no page yet. An area of more than about 20 pages is two areas: split it on the map, move the pages, keep the claims' numbers.
+After a round's finds are checked, one `recursive-deep-research:refiner` an area, told which finds of `finds/_sweep/` belong there. It alone writes that area's pages. Then run `compact`, and `check`: it names every checked find that is in no page yet. An area of more than about 20 pages is two areas: split it on the map, move the pages, keep the claims' numbers.
 
 Thin evidence is no reason to hold a find back: say who said it, about what. In a field that can't be proven (craft, taste) nobody grades trust. What a judgement rests on is checked.
 

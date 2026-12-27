@@ -298,10 +298,10 @@ test("a finds folder leads to its effort, and a map of somebody else's above is 
 
 test("the plugin is whole: manifest, agents, and every file its texts name", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(PLUGIN, ".claude-plugin/plugin.json"), "utf8"));
-  assert.equal(manifest.name, "recursive-research");
+  assert.equal(manifest.name, "recursive-deep-research");
   const skill = fs.readFileSync(path.join(PLUGIN, "SKILL.md"), "utf8");
   const agents = fs.readdirSync(path.join(PLUGIN, "agents")).map((f) => f.replace(/\.md$/, ""));
-  assert.deepEqual([...skill.matchAll(/`recursive-research:([a-z]+)`/g)].map((m) => m[1]).sort(), agents.sort());
+  assert.deepEqual([...skill.matchAll(/`recursive-deep-research:([a-z]+)`/g)].map((m) => m[1]).sort(), agents.sort());
   for (const f of ["SKILL.md", "explore.md", "accumulate.md", ...agents.map((a) => `agents/${a}.md`)]) {
     const text = fs.readFileSync(path.join(PLUGIN, f), "utf8");
     for (const m of text.matchAll(/\$\{CLAUDE_(?:PLUGIN_ROOT|SKILL_DIR)\}\/([\w./-]+)/g)) assert.ok(fs.existsSync(path.join(PLUGIN, m[1])), `${f} names ${m[1]}`);

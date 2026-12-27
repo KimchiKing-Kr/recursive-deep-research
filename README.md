@@ -1,25 +1,25 @@
-![Recursive Research: for when you don't know what to ask](assets/banner.png)
+![Recursive Deep Research: for when you don't know what to ask](assets/banner.png)
 
-# Recursive Research
+# Recursive Deep Research
 
 **Deep research for Claude Code, for when you don't know what to ask.** It maps the ground, sends out many cheap search agents in rounds, saves every page they read, and checks every quote against the saved page with a script. What one round finds changes how the next one searches. It ends in one short answer, or in a sourced knowledge base that keeps growing.
 
-[![test](https://github.com/KimchiKing-Kr/recursive-research/actions/workflows/test.yml/badge.svg)](https://github.com/KimchiKing-Kr/recursive-research/actions/workflows/test.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-2f6f5e.svg)](LICENSE) · [한국어](README.ko.md)
+[![test](https://github.com/KimchiKing-Kr/recursive-deep-research/actions/workflows/test.yml/badge.svg)](https://github.com/KimchiKing-Kr/recursive-deep-research/actions/workflows/test.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-2f6f5e.svg)](LICENSE) · [한국어](README.ko.md)
 
 ## Install
 
 In Claude Code (2.1.275 or later):
 
 ```
-/plugin install recursive-research --marketplace KimchiKing-Kr/recursive-research
+/plugin install recursive-deep-research --marketplace KimchiKing-Kr/recursive-deep-research
 ```
 
-In an older version: `/plugin marketplace add KimchiKing-Kr/recursive-research`, then `/plugin install recursive-research@recursive-research`.
+In an older version: `/plugin marketplace add KimchiKing-Kr/recursive-deep-research`, then `/plugin install recursive-deep-research@recursive-deep-research`.
 
 Or with the [skills](https://github.com/vercel-labs/skills) command line:
 
 ```
-npx skills add KimchiKing-Kr/recursive-research -g
+npx skills add KimchiKing-Kr/recursive-deep-research -g
 ```
 
 Then just say what you are after:
@@ -29,7 +29,7 @@ Then just say what you are after:
 - *"I don't even know what to ask about this. Find out what I should be asking."*
 - *"Build a sourced knowledge base on 19th-century railway signalling that my agents can look things up in."*
 
-It starts by itself on requests like these. To call it by name: `/recursive-research:recursive-research`.
+It starts by itself on requests like these. To call it by name: `/recursive-deep-research:recursive-deep-research`.
 
 ## When to use it, and when not
 
@@ -39,6 +39,15 @@ It starts by itself on requests like these. To call it by name: `/recursive-rese
 | the same approach keeps failing and the question itself may be wrong | you are choosing between options you already know |
 | a decision is hard to undo and you can't tell whether all the options are in sight | you want an ordinary introduction to a subject |
 | an AI will consult the result again and again | the answer is worth less than an hour and a few million tokens |
+
+### Others that may suit you better
+
+| You want | Take |
+|---|---|
+| a report on a clear question, in minutes | the deep research built into your assistant, or [claude-deep-research-skill](https://github.com/199-biotechnologies/claude-deep-research-skill), which writes Markdown, HTML and PDF |
+| what people said about something in the last month, on Reddit, X or YouTube | [last30days](https://github.com/mvanhorn/last30days-skill) |
+| a wiki that several agent tools read and add to | [llm-wiki](https://github.com/nvk/llm-wiki) |
+| to find what you hadn't thought to look for, with every quote checked against its page | this one |
 
 ## A real run
 
@@ -107,9 +116,9 @@ In a field that changes by the month a base does harm, because whoever consults 
 - **It isn't cheap.** Each finder takes 140,000 to 240,000 tokens of the cheapest model. It tells you what it will cost before it starts by itself. There is no built-in cap: give it a limit in your request, or stop it whenever you like. The map is kept up to date, so nothing is lost.
 - **What it can't save:** pages behind a login, and pages that show nothing without JavaScript. Findings from such pages are kept, marked as not saved, and the check counts them.
 
-To let the script run without asking each time, add this to your permission rules: `Bash(node *recursive-research*/scripts/research.mjs *)`.
+To let the script run without asking each time, add this to your permission rules: `Bash(node *recursive-deep-research*/scripts/research.mjs *)`.
 
-**Updating:** Claude Code doesn't update plugins from other people's marketplaces by itself unless you turn that on in `/plugin`. By hand: `/plugin marketplace update recursive-research`.
+**Updating:** Claude Code doesn't update plugins from other people's marketplaces by itself unless you turn that on in `/plugin`. By hand: `/plugin marketplace update recursive-deep-research`.
 
 **Other tools:** the instructions are plain text and the script is plain Node, so Codex and others can read `SKILL.md` and run it. The four agents are for Claude Code; elsewhere their texts serve as briefs. That way hasn't been tested much.
 

@@ -1,12 +1,12 @@
 ---
-name: recursive-research
+name: recursive-deep-research
 description: Deep research for when even the question is not known. Maps the ground, sends out many cheap search agents, saves every source, checks each quote against it, and lets what one round found change how the next one searches. Always ends in an answer, and can grow a sourced knowledge base as well. Use when something wanted was not found though other words were tried, when the same approach keeps failing, when the user asks what they are missing or does not know what to ask, for an important judgement where it is unknown whether all the options are in sight, to build a base an AI will consult again and again, and to go on with a map.md it left. Not for one missing fact, a choice between known options, or an ordinary introduction to a subject.
 license: MIT
 compatibility: Needs web search, Node.js 20 or later and curl; pdftotext (poppler) to read PDFs. Written for Claude Code, whose agents it brings along; other tools can use the texts.
 allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/scripts/research.mjs" *) PowerShell(node "${CLAUDE_SKILL_DIR}/scripts/research.mjs" *)
 ---
 
-# Recursive research
+# Recursive deep research
 
 A loose idea has arrived, wrapped in fog: what has to be known about it isn't visible yet. This skill charts the ground as a **map**, digs where it matters, and does so again with what it learned.
 
@@ -38,10 +38,10 @@ You keep the goal, the map and the criteria, and choose what to dig. That takes 
 
 | Agent | Does |
 |---|---|
-| `recursive-research:finder` (the cheapest model) | searches, saves what it read, writes one finds file |
-| `recursive-research:checker` | opens the saved source behind a find and writes on the find what it really says |
-| `recursive-research:refiner` | turns the checked finds of one area into pages (accumulate) |
-| `recursive-research:critic` | says whether this is the right goal and way, and what is missing |
+| `recursive-deep-research:finder` (the cheapest model) | searches, saves what it read, writes one finds file |
+| `recursive-deep-research:checker` | opens the saved source behind a find and writes on the find what it really says |
+| `recursive-deep-research:refiner` | turns the checked finds of one area into pages (accumulate) |
+| `recursive-deep-research:critic` | says whether this is the right goal and way, and what is missing |
 
 A finder has seen neither this skill nor the conversation. Its brief is all it knows:
 

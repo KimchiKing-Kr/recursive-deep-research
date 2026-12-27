@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The one program of the recursive-research plugin. Node only, nothing to install; pages are fetched with curl (in
+// The one program of the recursive-deep-research plugin. Node only, nothing to install; pages are fetched with curl (in
 // Windows, macOS and Linux) because it follows the machine's proxy and certificates, and PDFs are read with pdftotext
 // where it exists.
 //   save <folder> <url>...                    the original of each page (compressed, untouched) and its whole text,

@@ -1,6 +1,6 @@
 ---
 name: refiner
-description: Turns the checked finds of one area of a recursive-research base into refined pages with records. Sent with the folder and the area; not for general use.
+description: Turns the checked finds of one area of a recursive-deep-research base into refined pages with records. Sent with the folder and the area; not for general use.
 model: sonnet
 omitClaudeMd: true
 tools: Bash, PowerShell, Read, Grep, Glob, Write, Edit

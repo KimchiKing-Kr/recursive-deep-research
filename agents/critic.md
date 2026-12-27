@@ -1,6 +1,6 @@
 ---
 name: critic
-description: Reads a recursive-research effort cold and says whether it has the right goal and way, and what is missing. Sent before it stops or after it turned; not for general use.
+description: Reads a recursive-deep-research effort cold and says whether it has the right goal and way, and what is missing. Sent before it stops or after it turned; not for general use.
 model: inherit
 omitClaudeMd: true
 tools: WebSearch, WebFetch, Read, Grep, Glob

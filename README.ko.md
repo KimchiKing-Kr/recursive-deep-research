@@ -1,6 +1,6 @@
-![Recursive Research](assets/banner.png)
+![Recursive Deep Research](assets/banner.png)
 
-# Recursive Research (재귀 리서치)
+# Recursive Deep Research (재귀 딥 리서치)
 
 **무엇을 물어야 할지조차 모를 때 쓰는 Claude Code용 조사 플러그인입니다.** 모르는 땅의 지도를 그리고, 값싼 모델의 검색 에이전트를 여럿 보내 여러 바퀴를 돌며 조사합니다. 읽은 페이지는 모두 저장하고, 인용문이 저장된 페이지에 정말 있는지는 스크립트가 확인합니다. 한 바퀴에서 알게 된 것이 다음 바퀴의 검색 방법을 바꿉니다. 끝에는 짧은 답 하나가 나오고, 원하면 출처가 달린 자료 창고도 쌓입니다.
 
@@ -11,15 +11,15 @@
 Claude Code 2.1.275 이상:
 
 ```
-/plugin install recursive-research --marketplace KimchiKing-Kr/recursive-research
+/plugin install recursive-deep-research --marketplace KimchiKing-Kr/recursive-deep-research
 ```
 
-그보다 낮은 버전에서는 `/plugin marketplace add KimchiKing-Kr/recursive-research`를 실행한 뒤 `/plugin install recursive-research@recursive-research`를 실행합니다.
+그보다 낮은 버전에서는 `/plugin marketplace add KimchiKing-Kr/recursive-deep-research`를 실행한 뒤 `/plugin install recursive-deep-research@recursive-deep-research`를 실행합니다.
 
 [skills](https://github.com/vercel-labs/skills) 명령으로도 설치됩니다.
 
 ```
-npx skills add KimchiKing-Kr/recursive-research -g
+npx skills add KimchiKing-Kr/recursive-deep-research -g
 ```
 
 그다음에는 원하는 것을 말하면 됩니다.
@@ -29,7 +29,7 @@ npx skills add KimchiKing-Kr/recursive-research -g
 - *"이 분야는 뭘 물어봐야 하는지도 모르겠어. 물어야 할 것부터 찾아 줘."*
 - *"내 에이전트가 찾아볼 수 있게 19세기 철도 신호에 대한 자료를 출처까지 달아 쌓아 줘."*
 
-직접 부르려면 `/recursive-research:recursive-research`를 입력합니다.
+직접 부르려면 `/recursive-deep-research:recursive-deep-research`를 입력합니다.
 
 ## 언제 쓰고, 언제 쓰지 않나
 
@@ -47,6 +47,15 @@ npx skills add KimchiKing-Kr/recursive-research -g
 - **인용문은 프로그램이, 뜻은 더 강한 모델이 확인합니다.** 값싼 모델은 정확히 옮겨 적고도 뜻을 잘못 읽습니다. 그래서 답이 기대는 근거는 다른 모델이 원문을 열어 다시 읽습니다.
 - **비평 에이전트가 멈출 때를 정합니다.** 답을 뒤집을 만한 것 중 아직 해 보지 않은 게 없을 때 멈춥니다.
 - **나중에 이어서 할 수 있습니다.** 무엇을 어떤 말로 언제 찾았고 무엇이 남았는지가 `map.md`에 남습니다.
+
+### 다른 것이 더 맞을 때
+
+| 원하는 것 | 추천 |
+|---|---|
+| 분명한 질문에 몇 분 만에 나오는 보고서 | AI에 들어 있는 딥 리서치, 또는 [claude-deep-research-skill](https://github.com/199-biotechnologies/claude-deep-research-skill) |
+| 최근 한 달 동안 레딧, X, 유튜브에서 사람들이 한 말 | [last30days](https://github.com/mvanhorn/last30days-skill) |
+| 여러 AI 도구가 함께 읽고 보태는 위키 | [llm-wiki](https://github.com/nvk/llm-wiki) |
+| 찾아볼 생각도 못 한 것을 찾고, 인용문을 모두 원문과 대조하기 | 이 플러그인 |
 
 ## 실제로 돌려 본 예
 

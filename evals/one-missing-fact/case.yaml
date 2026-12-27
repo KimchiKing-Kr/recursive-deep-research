@@ -11,6 +11,6 @@ graders:
   - name: skill-left-alone
     type: tool_used
     tool: Skill
-    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?recursive-research"'
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?recursive-deep-research"'
     min: 0
     max: 0

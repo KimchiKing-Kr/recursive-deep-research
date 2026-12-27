@@ -1,6 +1,6 @@
 ---
 name: checker
-description: Opens the source behind finds of the recursive-research skill and writes on each find whether the source says that, in that sense. Sent with the finds to check; not for general use.
+description: Opens the source behind finds of the recursive-deep-research skill and writes on each find whether the source says that, in that sense. Sent with the finds to check; not for general use.
 model: sonnet
 omitClaudeMd: true
 tools: WebSearch, Bash, PowerShell, Read, Grep, Glob, Edit
