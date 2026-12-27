@@ -8,7 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import { execFile, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { check, decodeBytes, htmlToText, parseFinds, parsePage, quoteIn, sourceName } from "../scripts/research.mjs";
+import { check, decodeBytes, htmlToText, parseFinds, parseLeads, parsePage, quoteIn, sourceName } from "../scripts/research.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PROGRAM = path.join(PLUGIN, "scripts", "research.mjs");
@@ -171,9 +171,76 @@ test("finds and pages are read in the forms the texts show", () => {
   assert.equal(find.state, "found");
   assert.equal(find.quotes.length, 1);
   assert.equal(find.sources.length, 1);
-  const page = parsePage(fs.readFileSync(path.join(PLUGIN, "accumulate.md"), "utf8").match(/```markdown\n([\s\S]*?)```/)[1].replace(/<use>/g, "use"));
+  const page = parsePage(fs.readFileSync(path.join(PLUGIN, "base.md"), "utf8").match(/```markdown\n([\s\S]*?)```/)[1].replace(/<use>/g, "use"));
   assert.equal(page.claims.length, 1);
   assert.equal(page.records.size, 1);
+  const leads = parseLeads(form);
+  assert.equal(leads.length, 2, "both kinds of lead in the finder's form are read");
+});
+
+const lead = (l) => `# q\na\n\n## Finds\n\n## Leads\n${l}\n\n## Searched\n- "frame limit" (web): three pages\n\n## Blocked\n- https://shut.example/p: 403\n\nEnded because: answered\n`;
+test("what the finds met and nobody touched is listed, the most often met first", () => {
+  const dir = folder({
+    "map.md": "# T\n\n| Area | State | Date | Searched | Open questions | Finds |\n|---|---|---|---|---|---|\n| [a](finds/a/) | digging | 2026-12-27 | w | who coined \"back pressure\"? | g |\n",
+    "finds/addresses.txt": "sources/b.example/x-1.txt\thttps://www.b.example/x/\t2026-12-27\n",
+    "finds/a/1.md": lead('- "Frame limit": searched\n- "back pressure": on the map\n- "The saved one" https://b.example/x: fetched\n- "The shut one" https://shut.example/p: refused\n- "Once only": rare\n- "Kim, On Frames" https://c.example/k: cited for the limit'),
+    "finds/a/2.md": lead('- "kim on frames": cited again\n- A name without marks (2020): why\n- "pressure backing": other words'),
+  });
+  const all = run("leads", dir).stdout;
+  assert.match(all, /^8 met, 4 untouched, 1 blocked\n  2x "Kim, On Frames" https:\/\/c\.example\/k: cited for the limit\n/);
+  for (const n of ["Once only", "A name without marks", "pressure backing"]) assert.ok(all.includes(`"${n}"`), n);
+  assert.doesNotMatch(all, /back pressure|Frame limit|saved one|shut one/);
+  assert.match(check(dir).text, /Leads: 8 met, 4 that nobody has saved, searched or put on the map, 1 more blocked/);
+  assert.doesNotMatch(check(dir, path.join(dir, "finds/a/1.md")).text, /Leads:/, "a finder's own check doesn't bring them up");
+});
+
+const record = (n, ...who) => `[^o-${n}]: ${who.map((w) => `"The frame limit is 16,384 bytes." · ${w}, 2026 · sources/a.example/x-1.txt`).join("\n  ")}`;
+test("what three people say on their own stands first, and no number shows it", () => {
+  const dir = folder({ ...base(),
+    "pages/opening/first.md": `# First page\nx\n\n- One says it. #limits [^o-1]\n- One says it three times. #limits [^o-2]\n- Three say it. #limits [^o-3]\n\n${record(1, "Ann")}\n${record(2, "Ann", "Ann", "ann")}\n${record(3, "Ann", "Bo", "Cy")}\n` });
+  run("compact", dir);
+  const all = fs.readFileSync(path.join(dir, "brief/all.md"), "utf8").split("\n");
+  const at = (s) => all.findIndex((l) => l === s);
+  assert.ok(at("# Said by several") < at("- Three say it.") && at("- Three say it.") < at("# The rest") && at("# The rest") < at("- One says it three times."));
+  for (const m of all.join("\n").matchAll(/^- line (\d+): (.*)$/gm)) assert.ok(all[m[1] - 1].endsWith(m[2]), `line ${m[1]} is where ${m[2]} stands`);
+  assert.match(fs.readFileSync(path.join(dir, "brief/by-use/limits.md"), "utf8"), /# Said by several\n\n## pages\/opening\/first\.md\n- Three say it\.\n\n# The rest/);
+});
+
+test("the list of everything says where each area begins once there are many pages", () => {
+  const pages = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`pages/${i < 30 ? "a" : "b"}/p${i}.md`, `# P${i}\nx\n\n- Claim ${i}. #u [^a-${i}]\n\n[^a-${i}]: "The frame limit" · Ann, 2026 · sources/a.example/x-1.txt\n`]));
+  const dir = folder({ ...base(), ...pages });
+  run("compact", dir);
+  const all = fs.readFileSync(path.join(dir, "brief/all.md"), "utf8").split("\n"), heads = all.filter((l) => /^- line/.test(l));
+  assert.deepEqual(heads.map((l) => l.replace(/.*: /, "")), ["a/", "b/", "opening/"]);
+  for (const h of heads) { const [, n, a] = h.match(/line (\d+): (.*)/); assert.ok(all[n - 1].startsWith(`## pages/${a}`), h); }
+});
+
+test("a criterion rests on claims that stand", () => {
+  const dir = folder({ ...base(), "criteria/limits.md": "# limits\n\n- **Is it under the limit?** Good: yes. Weak: no. [First page](../pages/opening/first.md) opening-1\n- **Is it blue?** Good: yes.\n- **Old?** [First page](../pages/opening/first.md) opening-7\n- **Lost?** [x](../pages/opening/gone.md) opening-1\n" });
+  run("compact", dir);
+  const p = check(dir).problems;
+  assert.deepEqual(p.get("Criterion that rests on no claim"), ["criteria/limits.md:4"]);
+  assert.deepEqual(p.get("Criterion rests on a claim that is gone"), ["criteria/limits.md:5 opening-7"]);
+  assert.deepEqual(p.get("Dead link"), ["criteria/limits.md -> pages/opening/gone.md"]);
+});
+
+test("an answer that quotes what nobody checked is named, though its source was", () => {
+  const dir = folder({ ...base(), "finds/opening/r.md": "# r\n\n## Finds\n- [found] Weather is out.\n  > A writer said: never open on the weather.\n  sources/a.example/x-1.txt · w\n\nEnded because: answered\n",
+    "answer.md": "Leave out the weather: \"A writer said: never open on the weather\" (sources/a.example/x-1.txt).\n" });
+  assert.match(check(dir).problems.get("Answer quotes what nobody checked")[0], /finds\/opening\/r\.md:4/);
+});
+
+test("export puts the map and the answer where they last, readable without the stack", () => {
+  const dir = folder({ ...base(), "calc/try.md": "1 + 1\n", "answer.md": "Yes: \"limit\" ([spec](sources/a.example/x-1.txt)), also sources/a.example/x-1.txt. See [the page](pages/opening/first.md), [tried](calc/try.md).\n" }), to = path.join(dir, "out");
+  assert.equal(run("export", dir, to).status, 0);
+  const url = "https://a.example/x (read 2026-12-27)";
+  assert.equal(fs.readFileSync(path.join(to, "answer.md"), "utf8"), `Yes: "limit" (spec, ${url}), also ${url}. See the page, [tried](calc/try.md).\n`);
+  assert.doesNotMatch(fs.readFileSync(path.join(to, "map.md"), "utf8"), /finds\//);
+  assert.ok(fs.existsSync(path.join(to, "calc/try.md")) && !fs.existsSync(path.join(to, "finds")));
+  assert.equal(run("export", dir, to).status, 0, "again after the next round");
+  fs.writeFileSync(path.join(to, "map.md"), "# Something else\n");
+  assert.equal(run("export", dir, to).status, 2);
+  assert.equal(fs.readFileSync(path.join(to, "map.md"), "utf8"), "# Something else\n", "somebody else's map is left alone");
 });
 
 test("a page's text comes whole, in its own encoding", () => {
@@ -302,7 +369,7 @@ test("the plugin is whole: manifest, agents, and every file its texts name", () 
   const skill = fs.readFileSync(path.join(PLUGIN, "SKILL.md"), "utf8");
   const agents = fs.readdirSync(path.join(PLUGIN, "agents")).map((f) => f.replace(/\.md$/, ""));
   assert.deepEqual([...skill.matchAll(/`recursive-deep-research:([a-z]+)`/g)].map((m) => m[1]).sort(), agents.sort());
-  for (const f of ["SKILL.md", "explore.md", "accumulate.md", ...agents.map((a) => `agents/${a}.md`)]) {
+  for (const f of ["SKILL.md", "base.md", ...agents.map((a) => `agents/${a}.md`)]) {
     const text = fs.readFileSync(path.join(PLUGIN, f), "utf8");
     for (const m of text.matchAll(/\$\{CLAUDE_(?:PLUGIN_ROOT|SKILL_DIR)\}\/([\w./-]+)/g)) assert.ok(fs.existsSync(path.join(PLUGIN, m[1])), `${f} names ${m[1]}`);
   }

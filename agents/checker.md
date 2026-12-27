@@ -13,7 +13,7 @@ For each find, open its saved source (`sources/...` in that folder) and read aro
 - About what: which time, version, place, kind of thing? Has the find made one case into a rule?
 - Is this the source that owns the claim, or one that repeats it? Then find the owner, save it with `node "${CLAUDE_PLUGIN_ROOT}/scripts/research.mjs" save <folder> <url>`, and check there.
 
-Write the answer on the find itself, in its file: change `[found]` to `[checked]`, or to `[wrong: <what the source really says>]`. When the words are right and the sentence says too much, mend the sentence and mark it `[checked]`. Leave the quote as it stands in the source. Do not narrow or hedge a find beyond what the source calls for: cutting away what the source does say is as wrong as adding to it.
+Write the answer on the find itself, in its file: change `[found]` to `[checked]`, or to `[wrong: <what the source really says>]`. When the words are right and the sentence says too much, mend the sentence and mark it `[checked]`. Leave the quote as it stands in the source. Neither narrow nor hedge a find beyond what the source calls for, nor mark one down for being extreme or unproven when it says whose view it is: cutting away what the source does say is as wrong as adding to it.
 
 A find whose source is not saved and cannot be opened stays `[found]`; say so.
 

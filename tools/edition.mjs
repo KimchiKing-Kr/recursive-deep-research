@@ -3,13 +3,19 @@
 // described in directory/skills/recursive-deep-research/program.md, and Claude makes it on the user's machine.
 // Written by hand there: program.md, README.md, .claude-plugin/plugin.json. Everything else comes from the plugin at
 // the root through this file. Run: node tools/edition.mjs   (tests/edition.test.mjs says when it has to be run)
+//
+// It is made from one release, not from what lies in the folder: the directory reviews what was handed in, so directory/
+// stays as it was then while the plugin goes on. To bring it up to date, set RELEASE to the new commit, mend the
+// replacements below, and raise the version in directory/.claude-plugin/plugin.json.
 import fs from "node:fs";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SKILL = "directory/skills/recursive-deep-research";
-const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8").replace(/\r\n/g, "\n");
+const RELEASE = "d11562198239f81c27be0181ca530c6ff067e55f";
+const read = (f) => execFileSync("git", ["-C", ROOT, "show", `${RELEASE}:${f}`], { encoding: "utf8" }).replace(/\r\n/g, "\n");
 // A replacement that finds nothing means the text it was written for has changed.
 const swap = (name, text, pairs) => pairs.reduce((t, [from, to]) => { if (!t.includes(from)) throw new Error(`${name} no longer says: ${from}`); return t.split(from).join(to); }, text);
 const CALL = 'node "${CLAUDE_PLUGIN_ROOT}/scripts/research.mjs"', MADE = 'node "<folder>/research.mjs"';
