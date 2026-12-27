@@ -241,8 +241,12 @@ const addressesIn = (t) => (t.match(/https?:\/\/[^\s<>"”]+/g) ?? []).map((u) =
 // What a finder met on the way: a name in quotation marks, an address when there is one, then why.
 export function parseLeads(text) {
   const part = text.match(/^## (?:Leads|Met on the way)[^\n]*\n([\s\S]*?)(?=^##? |^Ended because:|(?![\s\S]))/m)?.[1] ?? "";
-  return part.split("\n").map((l) => l.match(/^\s*(?:[-*+]|\d+[.)])\s+\**(?:["“](.+?)["”]|(.+?))\**(?=\s*(?:<?https?:|\(|:\s|$))\s*(.*)$/)).filter(Boolean)
-    .map((m) => ({ name: (m[1] ?? m[2]).trim(), url: addressesIn(m[3])[0] ?? "", why: m[3].replace(/^.*?:\s+/, "").trim() })).filter((l) => bare(l.name));
+  return part.split("\n").map((l) => l.match(/^\s*(?:[-*+]|\d+[.)])\s+(.*)$/)?.[1]).filter(Boolean).map((l) => {
+    // One line may give a thing under several names: "reset fail" / "mis-set": why.
+    const head = l.match(/^(?:["“”][^"“”]+["“”]|[^"“”])*?(?=\s*(?:<?https?:|:\s|$))/)?.[0] ?? l, names = [...head.matchAll(/["“”]([^"“”]+)["“”]/g)].map((m) => m[1].trim()).filter(bare);
+    if (!names.length) names.push(head.replace(/\(.*$/, "").replace(/\*/g, "").trim());
+    return { name: names.join(" / "), names, url: addressesIn(l)[0] ?? "", why: l.slice(head.length).replace(/^.*?:\s+/, "").trim() };
+  }).filter((l) => bare(l.name));
 }
 
 export function parsePage(text) {
@@ -301,11 +305,13 @@ function openLeads(folder, findFiles, map) {
   // An answer's map carries what was still open when its folder went.
   if (map !== null) texts.push({ name: "map.md", t: map, at: 0 });
   for (const { name, t, at } of texts) for (const l of parseLeads(t)) {
-    const k = bare(l.name), was = leads.get(k) ?? { ...l, by: new Set(), urls: new Map(), isNew: at > written };
+    const k = bare(l.name), was = leads.get(k) ?? { ...l, names: [...l.names], by: new Set(), urls: new Map(), isNew: at > written };
     was.by.add(name); if (l.url) was.urls.set(sameAddress(l.url), l.url);
     leads.set(k, was);
   }
-  const untouched = [...leads.values()].filter((l) => !standsIn(l.name, seen)).map((l) => ({ ...l, left: [...l.urls].filter(([u]) => !saved.has(u)) })).filter((l) => !l.urls.size || l.left.length);
+  // The same thing named in two lines, once alone and once among others.
+  for (const [k, l] of leads) for (const [j, m] of leads) if (k !== j && l.names.length === 1 && m.names.length > 1 && m.names.some((n) => bare(n) === k)) { l.by.forEach((b) => m.by.add(b)); l.urls.forEach((v, u) => m.urls.set(u, v)); leads.delete(k); break; }
+  const untouched = [...leads.values()].filter((l) => !l.names.some((n) => standsIn(n, seen))).map((l) => ({ ...l, left: [...l.urls].filter(([u]) => !saved.has(u)) })).filter((l) => !l.urls.size || l.left.length);
   const shut = (l) => l.left.length > 0 && l.left.every(([u]) => refused.has(u)), turn = new Map();
   // Those met more than once first; then a turn for each finds file, the newest first, so that none hides the others.
   for (const l of untouched) { const f = [...l.by][0]; l.turn = turn.get(f) ?? 0; turn.set(f, l.turn + 1); }

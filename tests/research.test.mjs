@@ -183,17 +183,19 @@ test("what the finds met and nobody touched is listed; speaking of it touches no
   const dir = folder({
     "map.md": "# T\nIn the user's words: \"back pressure is evil\"\n\n| Area | State | Date | Searched | Open questions | Finds |\n|---|---|---|---|---|---|\n| [a](finds/a/) | digging | 2026-12-27 | tail drop | who coined \"back pressure\"? | g |\n\n## Out of scope\n- token buckets: other work\n",
     "finds/addresses.txt": "sources/b.example/x-1.txt\thttps://www.b.example/x/\t2026-12-27\nsources/arxiv.org/1.txt\thttps://arxiv.org/pdf/2301.00001v2\t2026-12-27\nsources/w.example/1.txt\thttps://w.example/Hint_(game)\t2026-12-27\n",
-    "finds/a/1.md": lead('- "Frame limit": searched\n- "back pressure": only asked about on the map\n- "The saved one" https://b.example/x: fetched\n- "The paper" https://arxiv.org/abs/2301.00001: fetched as PDF\n- "The shut one" https://shut.example/p: refused\n- "Once only": rare\n- "Kim, On Frames" https://c.example/k: cited for the limit\n### Works\n* "Hint" (https://w.example/Hint_(game)): fetched\n1. "tail drop": searched, says the map\n- "token buckets": ruled out\n- "Case" https://b.example/X: another page'),
-    "finds/a/2.md": lead('- "kim on frames": cited again\n- A name without marks (2020): why\n- "pressure backing": other words'),
+    "finds/a/1.md": lead('- "Frame limit": searched\n- "back pressure": only asked about on the map\n- "The saved one" https://b.example/x: fetched\n- "The paper" https://arxiv.org/abs/2301.00001: fetched as PDF\n- "The shut one" https://shut.example/p: refused\n- "Once only": rare\n- "Kim, On Frames" https://c.example/k: cited for the limit\n### Works\n* "Hint" (https://w.example/Hint_(game)): fetched\n1. "tail drop": searched, says the map\n- "token buckets": ruled out\n- "Case" https://b.example/X: another page\n- "tail" / "frame limit" and “the cap”: names of one thing\n- "Uno" / "Due": two names'),
+    "finds/a/2.md": lead('- "kim on frames": cited again\n- A name without marks (2020): why\n- "pressure backing": other words\n- "due": alone'),
   });
   const all = run("leads", dir).stdout;
-  assert.match(all, /^13 met, 6 untouched, 1 blocked\n  2x "[Kk]im,? [Oo]n [Ff]rames" https:\/\/c\.example\/k: /);
+  assert.match(all, /^14 met, 7 untouched, 1 blocked\n  2x "/);
   const open = all.split("Blocked:")[0];
+  assert.match(open, /  2x "[Kk]im,? [Oo]n [Ff]rames" https:\/\/c\.example\/k: /);
+  assert.match(open, /  2x "Uno \/ Due": two names/);
   for (const n of ["back pressure", "Once only", "A name without marks", "pressure backing", "Case"]) assert.ok(open.includes(`"${n}"`), n);
   assert.doesNotMatch(open, /Frame limit|saved one|The paper|shut one|"Hint"|tail drop|token/);
   assert.match(all, /Blocked:\n  "The shut one" https:\/\/shut\.example\/p: refused \(a\/1\.md\)/);
-  assert.match(check(dir).text, /Leads: 13 met, 6 that nobody has saved, searched for or ruled out[^\n]*, 1 blocked\./);
-  assert.match(check(dir, path.join(dir, "finds/a/1.md")).text, /Leads read in this file: 11\./);
+  assert.match(check(dir).text, /Leads: 14 met, 7 that nobody has saved, searched for or ruled out[^\n]*, 1 blocked\./);
+  assert.match(check(dir, path.join(dir, "finds/a/1.md")).text, /Leads read in this file: 13\./);
   assert.match(check(folder({ "map.md": "# T\n", "finds/a/1.md": lead('- "x y" https://shut.example/p: refused') })).text, /none left untouched, 1 blocked/);
 });
 
