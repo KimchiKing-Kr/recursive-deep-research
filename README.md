@@ -88,10 +88,12 @@ flowchart LR
 
 | Agent | Model | Does |
 |---|---|---|
-| finder | Haiku | searches one question, saves what it read, writes one file of findings |
-| checker | Sonnet | opens the source behind a finding and writes what it really says |
-| refiner | Sonnet | turns checked findings into pages of the knowledge base |
-| critic | yours | says whether the goal and the way are right, and what is missing |
+| finder | a cheap one (Haiku or similar) | searches one question, saves what it read, writes one file of findings |
+| checker | a mid-size one (Sonnet or similar) | opens the source behind a finding and writes what it really says |
+| refiner | a mid-size one (Sonnet or similar) | turns checked findings into pages of the knowledge base |
+| critic | the one you are using | says whether the goal and the way are right, and what is missing |
+
+In Claude Code the plugin picks Haiku and Sonnet by itself. In another tool, use the models of that size you have there.
 
 ## What you get
 
