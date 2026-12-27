@@ -122,6 +122,8 @@ To let the script run without asking each time, add this to your permission rule
 
 **Updating:** Claude Code doesn't update plugins from other people's marketplaces by itself unless you turn that on in `/plugin`. By hand: `/plugin marketplace update recursive-deep-research`.
 
+**The edition in [`directory/`](directory/)** is for Anthropic's plugin directory, which takes texts only from most publishers. It has no script. Claude makes the same program on your machine from a [description](directory/skills/recursive-deep-research/program.md) and tries it out first, which takes about ten minutes. Two programs made that way judged 300 real and deliberately broken quotes exactly as the script here does.
+
 **Other tools:** the instructions are plain text and the script is plain Node, so Codex and others can read `SKILL.md` and run it. The four agents are for Claude Code; elsewhere their texts serve as briefs. That way hasn't been tested much.
 
 ## Tested how
