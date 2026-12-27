@@ -24,6 +24,7 @@ test("it holds texts only, with frontmatter the directory takes", () => {
     if (f.endsWith(".png")) continue;
     const text = read(f);
     assert.ok(!text.startsWith("#!"), f);
+    assert.doesNotMatch(text.slice(0, 8192), /<(!doctype|html|head|title|body|script|style|table|h1|br|img|div|iframe|a href)\b/i, `${f} would be taken for a web page`);
     assert.doesNotMatch(text, /research\.mjs" \*|npx |npm |CLAUDE_SKILL_DIR|scripts\/research/, f);
     const front = text.match(/^---\n([\s\S]*?)\n---\n/)?.[1];
     if (front) for (const l of front.split("\n")) assert.ok((keys[path.basename(f)] ?? keys.agent).includes(l.split(":")[0]), `${f}: ${l.slice(0, 40)}`);

@@ -37,9 +37,9 @@ original: <file name of the original>
 - One saved earlier is fetched again. When the text is the same, nothing is written. When it says something else, it becomes a file of its own, with `-` and the first 8 figures of the SHA-256 of the new original after the name.
 - Files are opened so that writing fails when they exist, because two agents may save one address at once.
 
-**What isn't kept.** An answer of 400 or above. A text under 200 characters. A text under 3,000 characters whose title or first line begins like a refusal or an error page, whatever the status ("Access denied", "Just a moment", "Are you a robot", "Enable JavaScript", "Page not found", and the same in other languages).
+**What isn't kept.** An answer of 400 or above. A text under 200 characters. A text under 3,000 characters whose title or first line begins like a refusal or an error page, whatever the status ("Access denied", "Just a moment", "Are you a robot", "Enable JavaScript", "Page not found"; and the same in the languages the pages come in: "접근 제한", "접근이 차단", "アクセスが拒否", "페이지를 찾을 수 없").
 
-**Says**, a line for each address: `SAVED <path of the text> (<n> characters, "<title>")`, `HAVE <path> (saved <date>)`, `NO TEXT <address>` when what came holds no text to speak of, or `BLOCKED <address>` when nothing came or it was a refusal, each with the reason, and with the older copy where there is one. Each `SAVED` also adds a line to `finds/addresses.txt`: path, address and date, parted by tabs.
+**Says**, a line for each address: `SAVED <path of the text> (<n> characters, "<its title>")`, `HAVE <path> (saved <date>)`, `NO TEXT <address>` when what came holds no text to speak of, or `BLOCKED <address>` when nothing came or it was a refusal, each with the reason, and with the older copy where there is one. Each `SAVED` also adds a line to `finds/addresses.txt`: path, address and date, parted by tabs.
 
 ## check
 
@@ -145,7 +145,7 @@ as `finds/opening/q.md`, a map that names `finds/opening/` with a date, and an a
 | the same address, `saved:` set to an earlier day, page unchanged | nothing new written |
 | the same, page changed | a second file; the first is byte for byte what it was |
 | two calls for it at once | one new file |
-| 403; an empty page; "Access Denied" with status 200; a redirect to `file:///etc/passwd` | nothing kept, and the line says why |
+| 403; an empty page; "Access Denied" with status 200; "접근 제한" with status 200; a redirect to a `file:` address | nothing kept, and the line says why |
 | a page in EUC-KR | its letters are right |
 
 **Compacting**, when it is made: a page with two claims, one with two uses and a link in its sentence, gives the two sentences without number, tag or address, and a file for each use; a second run changes nothing; `check` then has nothing to report.
