@@ -20,7 +20,7 @@ Beside them:
 Folders are named by subject, never by round or batch. `sources/` holds whole pages of others and grows by tens of megabytes a round. Keep it in a private repository or, where that is too heavy for it, in storage that lasts, and say in `map.md` where; never where it can be lost, since a claim whose source is gone can't be used. The finds go in git (a public repository shows everyone what was asked and why: ask first), and with them `finds/addresses.txt`, in which the program notes the address of every page it saved.
 
 ## Where to begin
-Ask a fresh agent, without search, a few things the base is for. Where it is vague, or wrong, the base is needed first. This orders the work; it doesn't decide what goes in.
+Ask a fresh agent, without search, a few things the base is for, and have it say for each what it was guessing at. A strong model knows much of any field in general; where it guesses, is vague or is wrong, the base is needed first. This orders the work; it doesn't decide what goes in.
 
 **Occasions.** Before the first refiner goes out, write down in `index.md` what people will come to the base with, in one short list: what is made, judged, mended or decided in this field, and the troubles people have, named as they would name them. The first finds tell. Mostly ten to twenty are enough. The claims are tagged from this list and the criteria are drawn by it, so that what several refiners write comes together; a new one is added when a claim that matters fits none.
 
