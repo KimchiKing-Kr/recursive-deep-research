@@ -1,0 +1,310 @@
+// The program (scripts/research.mjs), and that the plugin is whole: its manifest, its agents and the files its texts
+// name. Run: node --test tests/*.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import http from "node:http";
+import os from "node:os";
+import path from "node:path";
+import { execFile, spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { check, decodeBytes, htmlToText, parseFinds, parsePage, quoteIn, sourceName } from "../scripts/research.mjs";
+
+const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const PROGRAM = path.join(PLUGIN, "scripts", "research.mjs");
+const run = (...args) => spawnSync(process.execPath, [PROGRAM, ...args], { encoding: "utf8" });
+const runAsync = (...args) => new Promise((done) => execFile(process.execPath, [PROGRAM, ...args], { encoding: "utf8", env: { ...process.env, no_proxy: "127.0.0.1", NO_PROXY: "127.0.0.1" } }, (e, stdout, stderr) => done({ status: e ? e.code : 0, stdout, stderr })));
+function folder(files) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rr-"));
+  for (const [f, text] of Object.entries(files)) { const p = path.join(dir, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, text); }
+  return dir;
+}
+
+const SOURCE = "address: https://a.example/x\nsaved: 2026-12-27\n---\nThe frame limit is “16,384” bytes.\nSome other line. A writer said: never open on the weather.\n";
+const base = () => ({
+  "map.md": "# T\nGoal: g\n\n| Area | State | Date | Searched | Open questions | Finds |\n|---|---|---|---|---|---|\n| [opening](finds/opening/) | digging | 2026-12-27 | w | q | g |\n| later | not visited | | | | |\n",
+  "sources/a.example/x-1.txt": SOURCE,
+  "finds/opening/q.md": "# q\na\n\n## Finds\n- [filed opening-1] The limit is 16384 bytes.\n  > The frame limit is \"16,384\" bytes.\n  sources/a.example/x-1.txt · spec, 2026 · matters\n- [cut: known] Weather.\n  > never open … weather\n  sources/a.example/x-1.txt · a writer\n\nEnded because: answered\n",
+  "index.md": "# T\n- [First page](pages/opening/first.md): what it answers\n",
+  "pages/opening/first.md": "# First page\nwhat it answers\n\n- A frame may hold 16384 bytes, says the [spec](https://a.example/x). #write-client #limits [^opening-1]\n\n## Related\n- [the index](../../index.md): all of it\n\n[^opening-1]: \"The frame limit is '16,384' bytes.\" · spec, 2026 · sources/a.example/x-1.txt · finds/opening/q.md\n",
+  "cut.md": "# Cut\n",
+});
+
+test("a sound folder has nothing wrong once compact has run", () => {
+  const dir = folder(base());
+  assert.match(check(dir).text, /brief\/ is behind pages\//);
+  assert.equal(run("compact", dir).status, 0);
+  const r = check(dir);
+  assert.deepEqual([...r.problems], []);
+  assert.match(r.text, /\| opening \| 0 \| 0 \| 0 \| 1 \| 1 \|/);
+});
+
+test("the shortest layer has the claim and nothing else, by page and by use", () => {
+  const dir = folder(base());
+  run("compact", dir);
+  const page = fs.readFileSync(path.join(dir, "brief/opening/first.md"), "utf8");
+  assert.match(page, /\n# First page\n- A frame may hold 16384 bytes, says the spec\.\n$/);
+  assert.doesNotMatch(page, /opening-1|#limits|https|2026|sources/);
+  assert.match(fs.readFileSync(path.join(dir, "brief/by-use/limits.md"), "utf8"), /## pages\/opening\/first\.md\n- A frame may hold/);
+  fs.writeFileSync(path.join(dir, "brief/mine.md"), "a person's note\n");
+  fs.writeFileSync(path.join(dir, "brief/by-use/limits.md"), "a person's page\n");
+  assert.match(run("compact", dir).stdout, /left alone.*brief\/by-use\/limits\.md/);
+  assert.equal(fs.readFileSync(path.join(dir, "brief/by-use/limits.md"), "utf8"), "a person's page\n");
+  fs.rmSync(path.join(dir, "pages/opening/first.md"));
+  run("compact", dir);
+  assert.ok(!fs.existsSync(path.join(dir, "brief/opening/first.md")), "what it made and no longer needs goes");
+  assert.ok(fs.existsSync(path.join(dir, "brief/mine.md")), "what it did not make stays");
+});
+
+test("check names each thing that is wrong and changes nothing", () => {
+  const f = base();
+  f["finds/opening/q.md"] += "- [found] No quote.\n- [wrong] No reason.\n  > The frame limit is 99 bytes\n  sources/a.example/x-1.txt\n- [found] Lost.\n  > x\n  sources/a.example/gone.txt\n- [filed opening-9] Nowhere.\n  > never open on the weather\n  sources/a.example/x-1.txt\n";
+  f["finds/stray/z.md"] = "# z\nnothing\n";
+  f["map.md"] += "| undated | digging | | | | |\n";
+  f["pages/opening/second.md"] = `# Second\n- No record here.\n- Twice. #a [^opening-1]\n- Lost record. #a [^opening-7]\n- Useless. [^opening-8]\n[dead](../none.md)\n${"\n".repeat(210)}[^opening-1]: "never open on the weather" · w · sources/a.example/x-1.txt\n[^opening-8]: no quote\n`;
+  const dir = folder(f), before = JSON.stringify(fs.readdirSync(dir, { recursive: true }).sort());
+  const kinds = [...check(dir).problems.keys()].sort();
+  assert.deepEqual(kinds, ["Finds the map does not name", "Claim number used twice", "Claim without a use", "Claim without its record", "Dead link", "Find filed under a claim that is on no page", "Find without a quote and a saved source", "Finds file with no finds and no reason it ended", "Map row without a date", "Page in no index", "Quote not found in its source", "Record without a quote", "Source file missing", "Too long to open whole", "[wrong] without a reason", "brief/ is behind pages/"].sort());
+  assert.equal(JSON.stringify(fs.readdirSync(dir, { recursive: true }).sort()), before);
+  const one = run("check", dir, "finds/opening/q.md");
+  assert.equal(run("check", path.join(dir, "finds/opening"), "finds/opening/q.md").stdout, one.stdout, "a folder inside the effort is taken for the effort");
+  assert.equal(one.status, 0);
+  assert.doesNotMatch(one.stdout, /Dead link|map|brief/);
+  assert.match(one.stdout, /Quote not found in its source \(1\)/);
+});
+
+test("a quote stands when its words do, in order, and a cut is allowed only where it is marked", () => {
+  assert.ok(quoteIn("“The frame limit is 16,384 bytes”", SOURCE));
+  assert.ok(quoteIn("The frame limit … on the weather", SOURCE));
+  assert.ok(!quoteIn("on the weather … The frame limit", SOURCE));
+  assert.ok(!quoteIn("The frame limit on the weather", SOURCE));
+  // Not from inside a word, which can turn it round; a word broken over two lines, and Korean endings, are no matter.
+  assert.ok(!quoteIn("approved for adults", "It was disapproved for adults.") && !quoteIn("is harm", "This is harmless.") && !quoteIn("승인됐다", "불승인됐다."));
+  assert.ok(quoteIn("much information", "So much infor-\nmation.") && quoteIn("약은 승인", "그 약은 승인됐다.") && quoteIn("承認された", "不承認された") && quoteIn("the limit", "See:the limit2"));
+});
+
+// Found 2026-12-28 by breaking the program on purpose: 9 of 26 breaks had left the tests green.
+test("each of these alone is reported", () => {
+  const only = (change) => { const f = base(); change(f); const dir = folder(f); run("compact", dir); return [...check(dir).problems].map(([k, v]) => `${k}: ${v.join("; ")}`); };
+  const page = "pages/opening/first.md";
+  assert.deepEqual(only((f) => { f[page] = f[page].replace("#limits [^opening-1]", "#limits [^opening-1] [^opening-2]"); }), ["Claim without its record: pages/opening/first.md:4 [^opening-2]"]);
+  assert.deepEqual(only((f) => { f[page] += '[^opening-1]: "never open on the weather" · w · sources/a.example/x-1.txt\n'; }), ["Record given twice: pages/opening/first.md [^opening-1]"]);
+  assert.deepEqual(only((f) => { f[page] += '[^opening-3]: "never open on the weather" · w · sources/a.example/x-1.txt\n'; }), ["Record no claim uses: pages/opening/first.md [^opening-3]"]);
+  assert.deepEqual(only((f) => { f[page] = f[page].replace(/ · sources\S+/, " · https://nowhere.invalid"); }), ["Record without a saved source: pages/opening/first.md:9 [^opening-1]"]);
+  assert.deepEqual(only((f) => { f[page] += "[there](../../index.md#t) [nowhere](../../index.md#none)\n"; }), ["Dead link: pages/opening/first.md -> index.md#none"]);
+  assert.deepEqual(only((f) => { delete f["map.md"]; }), ["File missing: map.md"]);
+  assert.deepEqual(only((f) => { f["map.md"] += "| a | digging | 2026-12-27 | | | |\n".repeat(50); }), ["Too long to open whole: map.md: 52 areas; group them one level below"]);
+  assert.deepEqual(only((f) => { f["index.md"] += "- [First page](pages/opening/first.md): again\n".repeat(50); }), ["Too long to open whole: index.md: 51 entries"]);
+  assert.deepEqual(only((f) => { f["finds/opening/q.md"] = f["finds/opening/q.md"].replace("[cut: known]", "[filed opening-7]"); f["cut.md"] += "- opening-7: Weather. Known.\n"; }), []);
+});
+
+test("a number keeps its sign, its point and its size", () => {
+  const s = "Growth was −1.2% in 2024. 15 people, 5–10 each, <0.05, 1/2 of 16,384.";
+  for (const q of ["growth was -1.2% in 2024", "Growth was −1.2 %", "15 people, 5-10 each", "< 0.05", "1/2 of 16,384", "each"]) assert.ok(quoteIn(q, s), q);
+  for (const q of ["growth was 12%", "growth was 1.2%", "1.2% in 2024", "growth was -1", "growth was −1.2 in 2024", "5 people", "510 each", "0.05, 12 of", "0.05", "12 of", "384", "of 16.384"]) assert.ok(!quoteIn(q, s), q);
+});
+
+test("an answer rests on checked finds, and no checked find is left out of the pages", () => {
+  const f = base();
+  f["finds/opening/q.md"] += "- [found] Raw.\n  > Some other line\n  sources/a.example/y-2.txt\n";
+  f["sources/a.example/y-2.txt"] = SOURCE;
+  f["answer.md"] = "# A\nIt is so.\n";
+  assert.deepEqual(check(folder(f)).problems.get("Answer that names no saved source"), ["answer.md"]);
+  f["answer.md"] = "# A\nIt is so (sources/a.example/x-1.txt), and so (sources/a.example/y-2.txt, sources/b/z.txt).\n";
+  f["finds/_sweep/s.md"] = "# s\n- [checked] Met on a sweep.\n  > Some other line\n  sources/a.example/x-1.txt\n";
+  const p = check(folder(f)).problems;
+  assert.deepEqual(p.get("Answer rests on what nobody checked"), ["sources/a.example/y-2.txt: finds/opening/q.md:13", "sources/b/z.txt: in no find"]);
+  assert.deepEqual(p.get("Checked find that is in no page yet"), ["finds/_sweep/s.md:2"]);
+});
+
+test("finds the map does not name are reported, sweeps by file, and what came in after it", () => {
+  const f = base();
+  f["finds/open/q.md"] = f["finds/_sweep/s.md"] = "# s\nEnded because: answered\n";
+  const dir = folder(f), p = check(dir).problems;
+  assert.deepEqual(p.get("Finds the map does not name"), ["finds/_sweep/s.md", "finds/open"]);
+  const past = new Date(Date.now() - 3600_000);
+  fs.utimesSync(path.join(dir, "map.md"), past, past);
+  assert.deepEqual(check(dir).problems.get("Finds changed after the map was last written"), ["finds/opening/q.md"]);
+});
+
+test("the shortest version says what the claim says, over lines and with its own #", () => {
+  const { claims } = parsePage("# P\n- A long claim that holds for #release, fix issue #123 first,\n  but only in one project #a-use #b [^x-1][^x-2]\n- Next. [^x-3]\n\nNot a claim.\n");
+  assert.deepEqual(claims.map((c) => [c.text, c.uses, c.ids, c.line]), [["A long claim that holds for #release, fix issue #123 first, but only in one project", ["a-use", "b"], ["x-1", "x-2"], 2], ["Next.", [], ["x-3"], 4]]);
+  assert.deepEqual(parsePage("- Use #limits when checking #limits [^x-1]").claims.map((c) => [c.text, c.uses]), [["Use #limits when checking", ["limits"]]], "the tag goes, the same word in the sentence stays");
+});
+
+test("an occasion with too many claims is split by area, and what is still too long is named", () => {
+  const f = base(), many = (a, n) => `# ${a}\n${Array.from({ length: n }, (_, i) => `- Claim ${a} ${i}. #limits [^${a}-${i + 1}]`).join("\n")}\n`;
+  f["pages/big/one.md"] = many("big", 150); f["pages/huge/one.md"] = many("huge", 250);
+  const dir = folder(f);
+  run("compact", dir);
+  const top = fs.readFileSync(path.join(dir, "brief/by-use/limits.md"), "utf8");
+  assert.match(top, /- \[big\]\(limits\/big\.md\): 150 claims\n- \[huge\]\(limits\/huge\.md\): 250 claims\n- \[opening\]/);
+  assert.match(fs.readFileSync(path.join(dir, "brief/by-use/limits/big.md"), "utf8"), /# limits: big\n\n## pages\/big\/one\.md\n- Claim big 0\.\n/);
+  const long = check(dir).problems.get("Too long to open whole");
+  assert.ok(long.some((l) => l.startsWith("brief/by-use/limits/huge.md")) && !long.some((l) => l.startsWith("brief/by-use/limits/big.md")), long.join());
+});
+
+test("a check that read nothing does not say that nothing is wrong", () => {
+  const empty = check(folder({ "map.md": "# T\n", "finds/a/q.md": "# q\n* a find in another form\nEnded because: answered\n" }));
+  assert.match(empty.text, /NOTHING TO CHECK/);
+  assert.doesNotMatch(empty.text, /Nothing wrong/);
+  const f = base();
+  f["finds/opening/q.md"] += "- [found] Hollow.\n  > …\n  sources/a.example/x-1.txt\n";
+  assert.deepEqual(check(folder(f)).problems.get("Empty quote"), ["finds/opening/q.md:13"]);
+  assert.match(check(folder(base())).text, /Read: 1 finds files, 2 finds, 3 quotes, 1 pages\./);
+});
+
+test("a quote may run over several lines or be a sentence a line", () => {
+  const f = base();
+  f["finds/opening/q.md"] += "- [found] Both.\n  > The frame limit is 16,384\n  > bytes.\n  sources/a.example/x-1.txt\n- [found] Two.\n  > never open on the weather\n  > Some other line\n  sources/a.example/x-1.txt\n";
+  f["finds/_sweep/s.md"] = "# s\nEnded because: answered\n";
+  f["map.md"] += "\n- Round 1: [a sweep](finds/_sweep/s.md)\n";
+  const dir = folder(f);
+  run("compact", dir);
+  assert.deepEqual([...check(dir).problems], []);
+});
+
+test("finds and pages are read in the forms the texts show", () => {
+  const form = fs.readFileSync(path.join(PLUGIN, "agents/finder.md"), "utf8").match(/```markdown\n([\s\S]*?)```/)[1];
+  const [find] = parseFinds(form);
+  assert.equal(find.state, "found");
+  assert.equal(find.quotes.length, 1);
+  assert.equal(find.sources.length, 1);
+  const page = parsePage(fs.readFileSync(path.join(PLUGIN, "accumulate.md"), "utf8").match(/```markdown\n([\s\S]*?)```/)[1].replace(/<use>/g, "use"));
+  assert.equal(page.claims.length, 1);
+  assert.equal(page.records.size, 1);
+});
+
+test("a page's text comes whole, in its own encoding", () => {
+  const r = htmlToText("<html><head><title>A &amp; B</title><style>p{}</style></head><body><nav>Menu</nav><p>One&nbsp;<b>two</b></p><script>no()</script><table><tr><td>a</td><td>b</td></tr></table></body></html>");
+  assert.equal(r.title, "A & B");
+  assert.equal(r.text, "Menu\nOne two\na | b |");
+  assert.equal(decodeBytes(Buffer.from([0xc7, 0xd1, 0xb1, 0xdb]), "text/html; charset=euc-kr"), "한글");
+  assert.equal(decodeBytes(Buffer.concat([Buffer.from('<meta charset="euc-kr">'), Buffer.from([0xc7, 0xd1])])).slice(-1), "한");
+  assert.notEqual(sourceName("https://a.example/x?p=1"), sourceName("https://a.example/x?p=2"));
+});
+
+test("save keeps the original and its text, once, and says what it could not get", async () => {
+  let body = `<html><head><title>T</title></head><body><p>${"The words are here. ".repeat(20)}</p></body></html>`;
+  let hits = 0;
+  const server = http.createServer((q, s) => { hits++; if (q.url === "/no") { s.statusCode = 403; s.end("no"); } else if (q.url === "/away") { s.statusCode = 302; s.setHeader("location", "file:///etc/passwd"); s.end(); } else if (q.url === "/denied") { s.setHeader("content-type", "text/html"); s.end(`<title>Access Denied</title><p>${"Please enable cookies and try again. ".repeat(20)}</p>`); } else if (q.url === "/empty") { s.setHeader("content-type", "text/html"); s.end("<div id=app></div>"); } else { s.setHeader("content-type", "text/html; charset=utf-8"); s.end(body); } });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const at = `http://127.0.0.1:${server.address().port}`, dir = folder({});
+  try {
+    const r = await runAsync("save", dir, `${at}/a`, `${at}/no`, `${at}/empty`, `${at}/away`, `${at}/denied`, "file:///etc/passwd");
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /SAVED {4}(sources\/\S+\.txt)/);
+    assert.match(r.stdout, /BLOCKED .*\/no\n {2}the site answered 403/);
+    assert.match(r.stdout, /NO TEXT .*\/empty/);
+    assert.match(r.stdout, /BLOCKED .*\/denied\n {2}a refusal or an error page: "Access Denied"/);
+    assert.deepEqual(fs.readdirSync(path.join(dir, "sources/127.0.0.1")).map((f) => f[0]), ["a", "a"], "nothing is kept of a refusal");
+    assert.match(r.stdout, /BLOCKED .*\/away\n {2}curl: \(1\)/);
+    assert.match(r.stdout, /BLOCKED {2}file:\/\/\/etc\/passwd\n {2}not a web address/);
+    const txt = path.join(dir, r.stdout.match(/SAVED {4}(\S+)/)[1]);
+    assert.match(fs.readFileSync(txt, "utf8"), new RegExp(`^address: ${at}/a\nsaved: \\d{4}-\\d\\d-\\d\\d\ntitle: T\noriginal: \\S+\\.gz\n---\nThe words`));
+    assert.ok(fs.existsSync(txt.replace(/\.txt$/, ".gz")));
+    assert.equal(fs.readFileSync(path.join(dir, "finds/addresses.txt"), "utf8").split("\t").slice(0, 2).join(), `${path.relative(dir, txt).split(path.sep).join("/")},${at}/a`);
+    const n = hits;
+    assert.match((await runAsync("save", dir, `${at}/a`)).stdout, /^HAVE /);
+    assert.equal(hits, n, "a page it has is not fetched again");
+    // Saved on an earlier day: looked at again, and what a find quotes is never written over.
+    const age = (f, day) => fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace(/^saved: .*$/m, `saved: ${day}`));
+    age(txt, "2026-01-01");
+    assert.match((await runAsync("save", dir, `${at}/a`)).stdout, /^HAVE .*saved 2026-01-01; it says the same today/);
+    const first = fs.readFileSync(txt, "utf8"), raw = fs.readFileSync(txt.replace(/\.txt$/, ".gz")), old = body;
+    body = body.replace("The words", "New words");
+    const newer = path.join(dir, (await runAsync("save", dir, `${at}/a`)).stdout.match(/^SAVED {4}(\S+-[0-9a-f]{8}-[0-9a-f]{8}\.txt) .*something else than a-/)[1]);
+    assert.match(fs.readFileSync(newer, "utf8"), /---\nNew words/);
+    assert.equal(fs.readFileSync(txt, "utf8"), first);
+    assert.ok(fs.readFileSync(txt.replace(/\.txt$/, ".gz")).equals(raw), "the first original stays");
+    age(newer, "2026-01-02"); body = old.replace("The words", "Newest words");
+    const both = await Promise.all([runAsync("save", dir, `${at}/a`), runAsync("save", dir, `${at}/a`)]);
+    for (const b of both) assert.match(b.stdout, /^(SAVED|HAVE) /);
+    assert.equal(fs.readdirSync(path.dirname(txt)).filter((f) => /^a-.*\.txt$/.test(f)).length, 3, "two at once make one file");
+    const gone = path.join(dir, (await runAsync("save", dir, `${at}/b`)).stdout.match(/^SAVED {4}(\S+)/)[1]);
+    age(gone, "2026-01-01"); body = "x";
+    assert.match((await runAsync("save", dir, `${at}/b`)).stdout, /^(NO TEXT|BLOCKED)/);
+    assert.match(fs.readFileSync(gone, "utf8"), /words are here/, "a page that is empty now leaves the old copy alone");
+    const own = path.join(dir, "book.txt");
+    fs.writeFileSync(own, "A line of the book. ".repeat(20));
+    assert.match((await runAsync("save", dir, "--file", own)).stdout, /^SAVED {4}sources\/files\/book-/);
+    const code = path.join(dir, "tool.mjs");
+    fs.writeFileSync(code, "const words = '<b>kept as written</b>';\n".repeat(20));
+    const saved = (await runAsync("save", dir, "--file", code)).stdout.match(/^SAVED {4}(\S+)/)[1];
+    assert.match(fs.readFileSync(path.join(dir, saved), "utf8"), /<b>kept as written<\/b>/);
+    fs.writeFileSync(path.join(dir, "pic.png"), Buffer.from([0x89, 0x50, 0, 1, 2]));
+    assert.match((await runAsync("save", dir, "--file", path.join(dir, "pic.png"))).stdout, /^NO TEXT/);
+  } finally { server.close(); }
+});
+
+test("an address that turns from a web page into a PDF gets a text of its own", { skip: process.platform === "win32" && "needs a stand-in for pdftotext" }, async () => {
+  const dir = folder({}), bin = folder({}), html = path.join(dir, "a.html"), pdf = path.join(dir, "a.pdf");
+  fs.writeFileSync(path.join(bin, "pdftotext"), '#!/bin/sh\nfor i in 1 2 3 4 5 6 7 8 9 10 11 12; do echo "The words of the PDF."; done\n', { mode: 0o755 });
+  fs.writeFileSync(html, `<html><p>${"The words of the page. ".repeat(20)}</p></html>`);
+  fs.writeFileSync(pdf, "%PDF-1.4\n");
+  const before = process.env.PATH;
+  process.env.PATH = `${bin}${path.delimiter}${before}`;
+  try {
+    const saved = async (f) => path.join(dir, (await runAsync("save", dir, "https://example.com/a", "--file", f)).stdout.match(/^SAVED {4}(\S+)/)[1]);
+    const first = await saved(html), second = await saved(pdf);
+    assert.match(fs.readFileSync(first, "utf8"), /words of the page/);
+    assert.match(fs.readFileSync(second, "utf8"), /original: \S+\.pdf\n---\nThe words of the PDF/);
+    assert.ok(fs.existsSync(second.replace(/\.txt$/, ".pdf")));
+  } finally { process.env.PATH = before; }
+});
+
+test("what could be read but not saved is counted, and a source many finders bring is named", () => {
+  const f = { "map.md": "# T\n| Area | State | Date |\n|---|---|---|\n| [a](finds/a/) | digging | 2026-01-01 |\n", "sources/x/s.txt": "address: u\n---\nThe words.\n" };
+  for (const n of [1, 2, 3, 4]) f[`finds/a/${n}.md`] = "# q\n- [found] A.\n  > The words.\n  sources/x/s.txt · who\n";
+  f["finds/a/1.md"] += "- [found] B.\n  > Other words.\n  https://example.com/b · read through a search, not saved\n";
+  const { text, problems } = check(folder(f));
+  assert.equal(problems.size, 0, text);
+  assert.match(text, /Read but not saved: 1 finds/);
+  assert.match(text, /one voice:\n {2}sources\/x\/s\.txt: 4 of 4/);
+  f["finds/a/1.md"] = f["finds/a/1.md"].replace("- [found] B", "- [checked] B");
+  assert.ok(check(folder(f)).problems.has("Find without a quote and a saved source"), "nobody can have checked it");
+  delete f["finds/a/4.md"];
+  assert.doesNotMatch(check(folder(f)).text, /one voice/);
+  // The same address, saved twice or not at all, is one source.
+  const at = sourceName("https://example.com/b"), quote = (s) => `# q\n- [found] A.\n  > The words.\n  ${s} · who\n`;
+  f[`sources/${at}.txt`] = f[`sources/${at}-0123abcd.txt`] = f["sources/x/s.txt"];
+  f["finds/a/2.md"] = quote(`sources/${at}.txt`); f["finds/a/3.md"] = quote(`sources/${at}-0123abcd.txt`); f["finds/a/4.md"] = quote("https://example.com/b");
+  f["finds/a/1.md"] = quote("https://example.com/b");
+  assert.match(check(folder(f)).text, new RegExp(`one voice:\\n  sources/${at}\\.txt: 4 of 4`));
+});
+
+test("an answer rests on saved sources, or on the pages of a base", () => {
+  const none = /Answer that names no saved source/;
+  assert.match(check(folder({ ...base(), "answer.md": "# A\nYes.\n" })).text, none);
+  assert.match(check(folder({ ...base(), "pages/opening/index.md": "# i\n", "answer.md": "# A\nYes: [why](pages/opening/index.md).\n" })).text, none);
+  assert.doesNotMatch(check(folder({ ...base(), "answer.md": "# A\nYes: [why](pages/opening/first.md).\n" })).text, none);
+});
+
+test("a finding that was wrong is named where the answer leans on its source", () => {
+  const f = { ...base(), "answer.md": "# A\nLow. sources/a.example/x-1.txt\n" };
+  assert.doesNotMatch(check(folder(f)).text, /a find was wrong/);
+  f["finds/opening/r.md"] = "# r\n- [wrong: high] Low.\n  > The frame limit\n  sources/a.example/x-1.txt · who\n";
+  assert.match(check(folder(f)).text, /a find was wrong[^\n]*\n\s+sources\/a\.example\/x-1\.txt: finds\/opening\/r\.md:2/);
+});
+
+test("a finds folder leads to its effort, and a map of somebody else's above is left alone", () => {
+  const dir = folder(base());
+  assert.match(run("check", path.join(dir, "finds", "opening")).stdout, /opening/);
+  fs.mkdirSync(path.join(dir, "docs", "x"), { recursive: true }); fs.writeFileSync(path.join(dir, "note.txt"), "words");
+  assert.equal(run("save", path.join(dir, "docs", "x"), "--file", path.join(dir, "note.txt")).status, 0);
+  assert.ok(fs.existsSync(path.join(dir, "docs", "x", "sources")));
+});
+
+test("the plugin is whole: manifest, agents, and every file its texts name", () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(PLUGIN, ".claude-plugin/plugin.json"), "utf8"));
+  assert.equal(manifest.name, "recursive-research");
+  const skill = fs.readFileSync(path.join(PLUGIN, "SKILL.md"), "utf8");
+  const agents = fs.readdirSync(path.join(PLUGIN, "agents")).map((f) => f.replace(/\.md$/, ""));
+  assert.deepEqual([...skill.matchAll(/`recursive-research:([a-z]+)`/g)].map((m) => m[1]).sort(), agents.sort());
+  for (const f of ["SKILL.md", "explore.md", "accumulate.md", ...agents.map((a) => `agents/${a}.md`)]) {
+    const text = fs.readFileSync(path.join(PLUGIN, f), "utf8");
+    for (const m of text.matchAll(/\$\{CLAUDE_(?:PLUGIN_ROOT|SKILL_DIR)\}\/([\w./-]+)/g)) assert.ok(fs.existsSync(path.join(PLUGIN, m[1])), `${f} names ${m[1]}`);
+  }
+  assert.match(fs.readFileSync(path.join(PLUGIN, "agents/finder.md"), "utf8"), /^model: haiku$/m);
+});

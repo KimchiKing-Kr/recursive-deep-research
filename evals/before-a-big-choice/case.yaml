@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: before-a-big-choice
+description: the skill starts by itself on this request
+execution:
+  max_turns: 6
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: >-
+    We are about to rebuild our clinic's booking system and I have to choose the approach by Friday. I only know the two ways our vendors talk about, and I have a feeling there are options nobody has told us about. It's a decision we'll live with for ten years, so I want to be sure before I sign.
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?recursive-research"'

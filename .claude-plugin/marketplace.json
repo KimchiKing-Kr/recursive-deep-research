@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "recursive-research",
+  "description": "The recursive-research plugin: deep research for when you don't know what to ask.",
+  "owner": { "name": "KimchiKing-Kr", "url": "https://github.com/KimchiKing-Kr" },
+  "plugins": [
+    {
+      "name": "recursive-research",
+      "source": "./",
+      "description": "Deep research for when you don't know what to ask. Cheap agents search in rounds, every source is saved, every quote is checked against it, and each round improves the next. Ends in a cited answer or a sourced knowledge base.",
+      "category": "research",
+      "license": "MIT"
+    }
+  ]
+}

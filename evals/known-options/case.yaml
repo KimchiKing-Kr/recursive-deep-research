@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: known-options
+description: the skill leaves this request alone
+execution:
+  max_turns: 6
+  timeout_seconds: 240
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: >-
+    For a small internal tool with about 200 users, should I use SQLite or PostgreSQL? Give me your pick and the main reason.
+graders:
+  - name: skill-left-alone
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?recursive-research"'
+    min: 0
+    max: 0

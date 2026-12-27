@@ -1,0 +1,22 @@
+{
+  "name": "recursive-research",
+  "displayName": "Recursive Research",
+  "description": "Deep research for when you don't know what to ask. Cheap agents search in rounds, every source is saved, every quote is checked against it, and each round improves the next. Ends in a cited answer or a sourced knowledge base.",
+  "author": {
+    "name": "KimchiKing-Kr",
+    "url": "https://github.com/KimchiKing-Kr"
+  },
+  "homepage": "https://github.com/KimchiKing-Kr/recursive-research",
+  "repository": "https://github.com/KimchiKing-Kr/recursive-research",
+  "license": "MIT",
+  "keywords": [
+    "deep-research",
+    "research",
+    "unknown-unknowns",
+    "knowledge-base",
+    "citations",
+    "fact-checking",
+    "multi-agent",
+    "agent-skills"
+  ]
+}
