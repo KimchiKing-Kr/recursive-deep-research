@@ -27,6 +27,8 @@ Ask a fresh agent, without search, a few things the base is for, and have it say
 ## The wider field, apart
 What holds in the whole field the subject is a part of, and what holds only in the subject, are easily taken for each other. The wider field gets areas of its own, `pages/<wider field>-<area>/`, researched the same way. A page `pages/<subject>/how-it-differs.md` says where the two part, what holds in both and what nobody has tried here: there the subject shows what it is. Its lines are claims like any others (only claims reach `brief/`); where one puts several together, its record names them, `[^<area>-<n>]: put together from <area>-<n>, <area>-<n>`, instead of quoting anyone.
 
+Fields the leads led to, away from the subject, get areas of their own too, marked "(another field)" in `index.md`. A claim there says what holds in that field; where the bearing on the subject is yours and not a source's, it says "our reading". Then the refiner holds them against what the base already says: people repeat to each other what another field has tested and found weaker, or otherwise. Those claims are mended, the new source goes into their record, and the refiner names each one. In one trial that was the best such a round brought.
+
 ## A page
 One subject, up to about 200 lines.
 
