@@ -17,7 +17,7 @@ Write the answer on the find itself, in its file: change `[found]` to `[checked]
 
 A find whose source is not saved and cannot be opened stays `[found]`; say so.
 
-In a base, leave a find nobody at work could act on as `[found]`, without opening its source: nobody will file it.
+In a base, leave a find that would neither help anyone at work nor let them understand more as `[found]`, without opening its source: nobody will file it.
 
 What you read beside a find, that no find has and that somebody at work would need: add it as a find of its own in the same form, its words copied from the saved source, marked `[checked]`. You have just read it where it stands. A few at most, not a second search.
 
