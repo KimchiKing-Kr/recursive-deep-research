@@ -12,15 +12,15 @@ At the start nobody here knows the field, so nobody knows what to look for in it
 
 What it is after is **what nobody would have asked for**. A search answers its question, so it fails when the question was wrong and can't even begin when nobody knew there was something to ask. Here the finds choose the way, and the way leads out of the subject: begun on one narrow kind of work, a base ends up with what holds for all such work, and with crafts nobody would have connected with it. Some of these ways lead nowhere; that is what the others cost.
 
-What it isn't: a way to answer an ordinary question better. In blind comparisons a strong model with an ordinary search did about as well as the same model with a finished base, at a small part of the price. So say what it costs before a base is begun, and keep it for what a search doesn't reach.
+**The base is the point**, and what it is for is work: an AI that later reviews, plans, makes or mends something in that field sees what a practitioner would see, unasked, and can name the grounds for each thing it says. An AI told only to review a piece of work seldom thinks to look up the craft of it; the base makes that happen. A question somebody can already put into words, an ordinary search answers about as well at a small part of the price.
 
-**The base is the point.** It grows by rounds, and whoever opens it has what was found, long after this session and also where nothing can be searched.
+**What use costs is paid each time, for as long as the base is used**, what it costs to build only once. So whoever works from it reads one line, one sheet and the few claims that bear on the case, never the base.
 
-**An answer is the same thing, kept only for a while.** The finds are stacked the same way in a temporary folder, the answer is written out of them, and of the rest only the map stays. When someone wants to come back to it after all, move the folder and go on from `base.md`: its pages are made out of the finds that lie there.
+**An answer is the same thing, kept only for a while**, in a temporary folder (`answer.md` beside this file). When someone wants to come back to it after all, move the folder and go on from `base.md`: its pages are made out of the finds that lie there.
 
 Which of the two it is follows from what will happen to it. Someone or something will keep consulting it, or a subject was named and no question: a base. One question, one decision, a way out: an answer. In a field that changes by the month a base does harm, since whoever consults it gets the old answer and doesn't notice; answer there, and keep the map. Which areas there are, who knows first and which words find it age slowly.
 
-Where the options are known, or one fact is missing, ordinary research is enough. When an ordinary look showed that the question itself was wrong, or an area nobody had named, start this yourself with one round, and tell the user in one line what it is for, where it will stop and what it costs (four rounds have taken about an hour, 26 finders and 6 million tokens). When the user names it, or says they don't know what to ask, just start. A project that has its own map, format or method for this keeps it: take from here only what it lacks.
+Where the options are known, or one fact is missing, ordinary research is enough. When an ordinary look showed that the question itself was wrong, or an area nobody had named, start this yourself with one round, and tell the user in one line what it is for, where it will stop and what it costs (an answer of four rounds has taken about an hour, 26 finders and 6 million tokens; a base of three rounds, with a thousand claims, some two hours and 17 million). Before a base is begun, say so and hear that they want it. When the user names it, or says they don't know what to ask, just start. A project that has its own map, format or method for this keeps it: take from here only what it lacks.
 
 ## What must hold
 1. **Start without knowing what is not known.** What the user said is the starter, not the scope: "it turns out this is needed too" is what a round is for. What they say about the subject is a lead to check, not a source.
@@ -36,7 +36,7 @@ There is no fixed number of rounds and no fixed order. You judge.
 
 **What the user hands over** (notes, a list, somebody's sayings, a draft, their own way of dividing the subject) is seed. Save it (`save <folder> --file <path>`); each thing it says about the subject is a lead for a finder. What a named person teaches in it is that person's view and may be filed as such; what the user believes may not, or it comes back to them as knowledge. What they decided about their own work stands. When they have a division of the subject of their own, it is one of the two below.
 
-**A base:** read `base.md` beside this file before the first round; it says also what to begin with.
+**A base:** read `base.md` beside this file before the first round; it says also what to begin with. **An answer:** `answer.md`.
 
 **Folder.** A base: where the repository already keeps such knowledge, else `knowledge/<topic>/`. An answer: a folder in the system's temporary directory. Search the folders of earlier runs first; when a map of this subject exists, go on from it.
 
@@ -52,8 +52,8 @@ You keep the goal, the map and the criteria, and choose what to dig. You don't s
 | Agent | Does |
 |---|---|
 | `recursive-deep-research:finder` (the cheapest model) | searches, saves what it read, writes one finds file |
-| `recursive-deep-research:checker` | opens the saved source behind a find and writes on the find what it really says |
-| `recursive-deep-research:refiner` | turns the checked finds of one area into pages, or draws the criteria for one occasion out of the pages and tries them on examples |
+| `recursive-deep-research:checker` | opens the saved source behind a find and writes on the find what it really says; reads refined claims back against their sources |
+| `recursive-deep-research:refiner` | turns the checked finds of one area into pages, or draws the sheet for one kind of work out of the claims and tries it on examples |
 | `recursive-deep-research:critic` | says whether this is the right goal and way, and what is missing |
 
 A finder has seen neither this skill nor the conversation. Its brief is all it knows:
@@ -99,12 +99,12 @@ State is one of: not visited, skimmed, digging, nothing found, blocked (by what)
 Write the map before finders go out and after they come back. Whoever resumes runs the check first: it names finds the map doesn't know.
 
 ## A round
-- **Let the last round choose.** The next questions come from what it brought, and from three places each time: the leads (the check lists the words, works, people and places its sources refer to and nobody has followed; one met once can be worth more than one everybody names; one that isn't worth it goes under "Out of scope", by its name, but never only because it lies outside the subject), the gaps (what every finder came back without, an area that stayed thin, what use could not find), and what a conclusion leans on that stands on one thin source. What you thought of by yourself comes after these. From the second round on, a few finders each time get a lead that leads out: a field, a craft or a discipline your sources borrow from, asked wide ("what is there, and what do its people know?"), not "what of it is of use to us?", which brings back only what you had thought of already. What they find that bears on nothing yet stands on the map as an area of its own, skimmed.
+- **Let the last round choose.** The next questions come from what it brought, and from these places each time: what work looked for in the base and didn't find (the check lists it), the leads (the check lists the words, works, people and places its sources refer to and nobody has followed; one met once can be worth more than one everybody names; one that isn't worth it goes under "Out of scope", by its name, but never only because it lies outside the subject), the gaps (what every finder came back without, an area that stayed thin, what use could not find), and what a conclusion leans on that stands on one thin source. What you thought of by yourself comes after these. From the second round on, a few finders each time get a lead that leads out: a field, a craft or a discipline your sources borrow from, asked wide ("what is there, and what do its people know?"), not "what of it is of use to us?", which brings back only what you had thought of already. What they find that bears on nothing yet stands on the map as an area of its own, skimmed.
 - **Fill the map.** Some finders get the map and what is open. Others get only what it is for, each from another place: another field, another language, the opposing side, someone who failed at it. The first round is all of this kind, and wide: its harvest is the field's own words and concepts. After it, an agent that hasn't seen your division of the subject (or the user's) divides it from the finds, and the two are compared: where they differ, somebody has missed something. Later rounds keep some of it, or the search closes on itself. What the project already holds is searched the same way.
 - **Set the criteria** again from what came back. When a rule of searching or of filing turned out wrong, what was done under it is looked at again, not only what comes next. Put each find under an area that exists, or say what is new and why nothing existing fits; when the division itself was wrong, regroup.
-- **Dig**: what would overturn the present answer, what use needs now, where advice conflicts. The first round mostly brings names and opinions; for a base the digging asks how: what somebody does, in which order, how much of it, what they do when it goes wrong. What someone at work could act on is what goes on a page; it doesn't choose where to look, or everything that seems beside the point is cut before anyone has seen it.
+- **Dig**: what would overturn the present answer, what use needs now, where advice conflicts. The first round mostly brings names and opinions; for a base the digging asks how: what somebody does, in which order, how much of it, what they do when it goes wrong. What goes on a page is what lets someone at work notice, tell apart, explain or do something they otherwise wouldn't, a definition or a division included. That doesn't choose where to look, or everything that seems beside the point is cut before anyone has seen it.
 - **Look at the wider field** a base's subject is a part of, in the same way but apart from it; which field that is, the leads often know better than you. Where the two part is what the subject is really about, and each such place is one to dig.
-- **Take examples apart** (`base.md`): finders bring finished work the subject is there to produce, and how people took it, praise and complaint alike; the refiner holds it against the criteria.
+- **Take examples apart** (`base.md`): finders bring finished work the subject is there to produce, and how people took it, praise and complaint alike; the refiner holds it against the sheet.
 - **Check** whatever an answer, a page or the next direction rests on. What is said about the user's own place ("we don't have this") is a find like any other: searched under several names, with its file, and checked. Cheap finders quote correctly and still misread what the quote means.
 - **Try what you put together yourself.** A rule or a number made by joining several finds stands in no source, so neither the check nor the checker can see that it is wrong. Work it through on a case or on made-up numbers first (keep that in `calc/`), and say that it is yours.
 - **Criticise and step back**, then choose the next. When a premise fell, look again at every answer and page that rested on it.
@@ -117,27 +117,10 @@ Run at the end of each round:
 
 (where that name stands unfilled, it is the folder of this file). It says how much it read, counts finds by state and area, lists the leads nobody followed (`leads` in place of `check` lists them all), and names quotes that are not in their saved source, finds the map doesn't name or that came in after it was written, an answer that rests on what nobody checked, dead links and files grown too long to open. It reports; you decide. Where Node is missing, say so to the user before the first round: then no source is saved and no quote is checked.
 
-## The base
-Checked finds become pages, words, criteria and a short version of it all: `base.md` beside this file says how. A question that came with the subject gets its answer in the reply as soon as the first pages carry one; a base is never handed over in its place.
+## What comes of it
+**A base:** checked finds become pages, a sheet for each kind of work, and a short version of it all: `base.md` says how, and what whoever works from it does. The first sheet is made after the first round and tried on a real piece of work; what it lacks there steers the next. A question that came with the subject gets its answer in the reply as soon as the first pages carry one; a base is never handed over in its place.
 
-## The answer
-Dig what would overturn the present answer rather than what would support it, and check only what it rests on. Once, when an answer stands, ask in the past tense: "it's three months later and this failed: what broke?" What it names is dug up, or goes under what is still open.
-
-`answer.md` is short, main point first, in the language of whoever will read it. Draft it as soon as an answer shows: the check then lists what it rests on that nobody has checked, and that list is the checker's brief. An answer written before the check says more than the finds do: read it again against them.
-
-- the conclusion, and what it rests on, each with its words and its `sources/...` path;
-- a line for every part of what was asked, also the part anyone would have told them: what was only skipped looks like what was found wanting;
-- what turned up that nobody had asked about, and what it changes;
-- the options turned down, each with why;
-- what starting it takes, when the user is new to this: what has to be known first, where to begin;
-- what is still open, and how far it was searched;
-- what would reopen it.
-
-Tell it to the user in the reply itself. After each round and at the end, put the map and the answer where they last:
-
-    node "${CLAUDE_SKILL_DIR}/scripts/research.mjs" export <temporary folder> <docs/research/<date>-<topic>, or where the project keeps such notes>
-
-It writes the web address and the day it was read in place of each saved source, since the stack itself goes with the temporary folder; so the answer has to make sense without it. The leads nobody followed go with the map, and the user's own words stay out of it. Say that in the reply, and that all of it can still be made a base while the folder is there (move it).
+**An answer:** `answer.md`, short, with what it rests on; that text says what goes in, how it is brought into the project and when to stop.
 
 ## The critic
 Call it before the first round, given only what it is for: that costs less than one finder and makes the first briefs better. Call it with the folder after a round that changed the direction, after one that added nothing, and before stopping. Give it the user's own words each time, not your reading of them: critics given only the map's goal missed what those with the words found. Take its criticism of a find only where the source bears it out; fixes taken on a critic's word alone have cut away true things. That something is extreme, or can't be proven, is no fault in a field where nothing can. Change the way of searching yourself; a different goal goes to the user, with what you recommend.
@@ -145,9 +128,9 @@ Call it before the first round, given only what it is for: that costs less than 
 ## Going on, and resting
 One round leads to the next without asking the user. They can stop it at any time; the map is already up to date.
 
-**An answer** stops when a sweep by finders without the map changes nothing in what it concludes or tells to do (a sweep that really ran: not blocked, not the same sources again), and the critic names nothing untried that could overturn it and that searching can reach. What searching can't reach (a trial, someone's own records, a page behind a login) goes under what is still open. An answer whose conclusion changed gets another sweep; one only put right or narrowed gets its new sentences checked. With no answer yet, an empty sweep is no reason to stop until the words, the language and the field were changed. When rounds go in circles, ask the critic, then go to the user with what was tried.
+**An answer** stops as `answer.md` says.
 
-**A base** doesn't end, it rests: when each area that matters for what it is for has been dug, the leads have been followed or ruled out, those that lead out of the subject among them, and a fresh session got real questions answered from it. Then say what it knows, what it doesn't, and what the next rounds would bring. It resumes from the map, first of all with what use didn't find in it.
+**A base** doesn't end, it rests: when each occasion on which work is judged or made has its sheet, tried; when a fresh session told only to do such work, on a real piece, came upon the base by itself, used it, and what it said was the better for it; and when at least one round has followed leads out of the subject. The list of leads is what the next round chooses from, not something to empty. Then say what it knows, what it doesn't, and what the next rounds would bring. It resumes from the map, first of all with what work didn't find in it.
 
 **"Keep going"** means until the user says stop, or the limit they named is reached; without a limit, say once what a round costs. Then nothing rests while there are leads, open questions, areas only skimmed or a neighbouring field left; when they run out, look for what is new since the dates on the map. What was blocked isn't tried over and over, and a round that brings nothing anyone could use is a sign to step back, not to send more. Where the tool has a way to run something again and again, use it, so that the work doesn't stand still because a turn ended.
 

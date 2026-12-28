@@ -25,7 +25,7 @@ const base = () => ({
   "map.md": "# T\nGoal: g\n\n| Area | State | Date | Searched | Open questions | Finds |\n|---|---|---|---|---|---|\n| [opening](finds/opening/) | digging | 2026-12-27 | w | q | g |\n| later | not visited | | | | |\n",
   "sources/a.example/x-1.txt": SOURCE,
   "finds/opening/q.md": "# q\na\n\n## Finds\n- [filed opening-1] The limit is 16384 bytes.\n  > The frame limit is \"16,384\" bytes.\n  sources/a.example/x-1.txt · spec, 2026 · matters\n- [cut: known] Weather.\n  > never open … weather\n  sources/a.example/x-1.txt · a writer\n\nEnded because: answered\n",
-  "index.md": "# T\n- [First page](pages/opening/first.md): what it answers\n\n## Occasions\n- write-client: writing one\n- [limits](brief/by-use/limits.md): how much fits\n",
+  "AGENTS.md": "Before you write a client: open index.md\n", "index.md": "# T\n- [First page](pages/opening/first.md): what it answers\n\n## Occasions\n- write-client: writing one\n- [limits](brief/by-use/limits.md): how much fits\n",
   "pages/opening/first.md": "# First page\nwhat it answers\n\n- A frame may hold 16384 bytes, says the [spec](https://a.example/x). #write-client #limits [^opening-1]\n\n## Related\n- [the index](../../index.md): all of it\n\n[^opening-1]: \"The frame limit is '16,384' bytes.\" · spec, 2026 · sources/a.example/x-1.txt · finds/opening/q.md\n",
   "cut.md": "# Cut\n",
 });
@@ -42,8 +42,8 @@ test("a sound folder has nothing wrong once compact has run", () => {
 test("the shortest layer has the claim and nothing else, by page and by use", () => {
   const dir = folder(base());
   run("compact", dir);
-  const page = fs.readFileSync(path.join(dir, "brief/opening/first.md"), "utf8");
-  assert.match(page, /\n# First page\n- A frame may hold 16384 bytes, says the spec\.\n$/);
+  const page = fs.readFileSync(path.join(dir, "brief/all.md"), "utf8");
+  assert.match(page, /\n## pages\/opening\/first\.md\n- A frame may hold 16384 bytes, says the spec\.\n$/);
   assert.doesNotMatch(page, /opening-1|#limits|https|2026|sources/);
   assert.match(fs.readFileSync(path.join(dir, "brief/by-use/limits.md"), "utf8"), /## pages\/opening\/first\.md\n- A frame may hold/);
   fs.writeFileSync(path.join(dir, "brief/mine.md"), "a person's note\n");
@@ -52,7 +52,7 @@ test("the shortest layer has the claim and nothing else, by page and by use", ()
   assert.equal(fs.readFileSync(path.join(dir, "brief/by-use/limits.md"), "utf8"), "a person's page\n");
   fs.rmSync(path.join(dir, "pages/opening/first.md"));
   run("compact", dir);
-  assert.ok(!fs.existsSync(path.join(dir, "brief/opening/first.md")), "what it made and no longer needs goes");
+  assert.ok(!fs.existsSync(path.join(dir, "brief/all.md")) && !fs.existsSync(path.join(dir, "brief/by-use/write-client.md")), "what it made and no longer needs goes");
   assert.ok(fs.existsSync(path.join(dir, "brief/mine.md")), "what it did not make stays");
 });
 
@@ -136,17 +136,6 @@ test("the shortest version says what the claim says, over lines and with its own
   assert.deepEqual(parsePage("- Use #limits when checking #limits [^x-1]").claims.map((c) => [c.text, c.uses]), [["Use #limits when checking", ["limits"]]], "the tag goes, the same word in the sentence stays");
 });
 
-test("news is a mark beside the uses, not a use", () => {
-  const f = base();
-  f["pages/opening/first.md"] = f["pages/opening/first.md"].replace("#limits", "#limits #news");
-  const dir = folder(f), made = run("compact", dir), got = check(dir);
-  assert.match(fs.readFileSync(path.join(dir, "brief/by-use/news.md"), "utf8"), /# news\n\n## pages\/opening\/first\.md\n- /, made);
-  assert.equal(got.problems.get("Use that is not among the occasions of index.md"), undefined);
-  assert.match(got.text, /Claims by use: [^\n]*marked news 1\./);
-  f["pages/opening/first.md"] = f["pages/opening/first.md"].replace("#write-client #limits #news", "#news");
-  assert.equal(check(folder(f)).problems.get("Claim without a use")?.length, 1);
-});
-
 test("the user's words are left out whole, over empty lines, tables of their own and a bold label", () => {
   for (const label of ["In the user's words:", "**In the user's words:**"]) {
     const dir = folder({ "map.md": `# t\nGoal: g\n${label} first\n\nSECRET one\n# SECRET two\n| SECRET | three |\n\nSettled: s\n\n| Area | State | Date | Searched | Open questions | Finds |\n|---|---|---|---|---|---|\n| a | not visited | | | | |\n` }), to = path.join(folder({ "x.md": "" }), "out");
@@ -184,13 +173,13 @@ test("a claim is not its own evidence, an area may begin with a digit, and cut.m
 });
 
 test("an occasion with too many claims is split by area, and what is still too long is named", () => {
-  const f = base(), many = (a, n) => `# ${a}\n${Array.from({ length: n }, (_, i) => `- Claim ${a} ${i}. #limits [^${a}-${i + 1}]`).join("\n")}\n`;
+  const f = base(), many = (a, n) => `# ${a}\n${Array.from({ length: n }, (_, i) => `- Claim ${a} ${i}. ${"x".repeat(500)} #limits [^${a}-${i + 1}]`).join("\n")}\n`;
   f["pages/big/one.md"] = many("big", 150); f["pages/huge/one.md"] = many("huge", 250);
   const dir = folder(f);
   run("compact", dir);
   const top = fs.readFileSync(path.join(dir, "brief/by-use/limits.md"), "utf8");
   assert.match(top, /- \[big\]\(limits\/big\.md\): 150 claims\n- \[huge\]\(limits\/huge\.md\): 250 claims\n- \[opening\]/);
-  assert.match(fs.readFileSync(path.join(dir, "brief/by-use/limits/big.md"), "utf8"), /# limits: big\n\n## pages\/big\/one\.md\n- Claim big 0\.\n/);
+  assert.match(fs.readFileSync(path.join(dir, "brief/by-use/limits/big.md"), "utf8"), /# limits: big\n\n## pages\/big\/one\.md\n- Claim big 0\. x+\n/);
   const long = check(dir).problems.get("Too long to open whole");
   assert.ok(long.some((l) => l.startsWith("brief/by-use/limits/huge.md")) && !long.some((l) => l.startsWith("brief/by-use/limits/big.md")), long.join());
 });
@@ -263,16 +252,15 @@ test("the newest finds' leads come first, and no file hides another's", () => {
 });
 
 const record = (n, ...who) => `[^o-${n}]: ${who.map((w) => `"The frame limit is 16,384 bytes." · ${w}, 2026 · sources/a.example/x-1.txt`).join("\n  ")}`;
-test("what three people say on their own stands first, and no number shows it", () => {
-  const dir = folder({ ...base(),
+test("what three people say on their own is marked, and no number shows it; another field stands last, under its name", () => {
+  const dir = folder({ ...base(), "pages/apart/x.md": `# X\nx\n\n- Elsewhere it holds. #limits [^a-1]\n\n${record(1, "Ann").replace("o-1", "a-1")}\n`,
+    "index.md": `${base()["index.md"]}- [apart](pages/apart/x.md) (another field): y\n`,
     "pages/opening/first.md": `# First page\nx\n\n- One says it. #limits [^o-1]\n- One says it three times. #limits [^o-2]\n- Three say it. #limits [^o-3]\n- One under three names. #limits [^o-4]\n- Three of one family. #limits [^o-5]\n\n${record(4, "Scott Nicholson", "S. Nicholson", "Nicholson")}\n${record(5, "Min Kim", "Ji Kim", "Sun Kim")}\n${record(1, "Ann")}\n${record(2, "Ann", "Ann", "ann")}\n${record(3, "Ann", "Bo", "Cy")}\n` });
   run("compact", dir);
-  const all = fs.readFileSync(path.join(dir, "brief/all.md"), "utf8").split("\n");
-  const at = (s) => all.findIndex((l) => l === s);
-  assert.ok(at("# Said by several") < at("- Three say it.") && at("- Three say it.") < at("# The rest") && at("# The rest") < at("- One says it three times."));
-  assert.ok(at("- Three of one family.") < at("# The rest") && at("- One under three names.") > at("# The rest"));
-  for (const m of all.join("\n").matchAll(/^- line (\d+): (.*)$/gm)) assert.ok(all[m[1] - 1].endsWith(m[2]), `line ${m[1]} is where ${m[2]} stands`);
-  assert.match(fs.readFileSync(path.join(dir, "brief/by-use/limits.md"), "utf8"), /# Said by several\n\n## pages\/opening\/first\.md\n- Three say it\.\n- Three of one family\.\n\n# The rest/);
+  const all = fs.readFileSync(path.join(dir, "brief/all.md"), "utf8");
+  assert.deepEqual([...all.matchAll(/^- (.*) \(several say so\)$/gm)].map((m) => m[1]), ["Three say it.", "Three of one family."]);
+  for (const m of all.matchAll(/^- line (\d+): (.*)$/gm)) assert.ok(all.split("\n")[m[1] - 1].endsWith(m[2]), `line ${m[1]} is where ${m[2]} stands`);
+  assert.match(fs.readFileSync(path.join(dir, "brief/by-use/limits.md"), "utf8"), /## pages\/opening\/first\.md\n[\s\S]*\n## pages\/apart\/x\.md \(another field\)\n- Elsewhere it holds\.\n$/);
 });
 
 test("the list of everything says where each area begins once there are many pages", () => {
@@ -467,7 +455,7 @@ test("the plugin is whole: manifest, agents, and every file its texts name", () 
   const skill = fs.readFileSync(path.join(PLUGIN, "SKILL.md"), "utf8");
   const agents = fs.readdirSync(path.join(PLUGIN, "agents")).map((f) => f.replace(/\.md$/, ""));
   assert.deepEqual([...skill.matchAll(/`recursive-deep-research:([a-z]+)`/g)].map((m) => m[1]).sort(), agents.sort());
-  for (const f of ["SKILL.md", "base.md", ...agents.map((a) => `agents/${a}.md`)]) {
+  for (const f of ["SKILL.md", "base.md", "answer.md", ...agents.map((a) => `agents/${a}.md`)]) {
     const text = fs.readFileSync(path.join(PLUGIN, f), "utf8");
     for (const m of text.matchAll(/\$\{CLAUDE_(?:PLUGIN_ROOT|SKILL_DIR)\}\/([\w./-]+)/g)) assert.ok(fs.existsSync(path.join(PLUGIN, m[1])), `${f} names ${m[1]}`);
   }
@@ -481,4 +469,99 @@ test("a claim put together out of others names them in its record, and stands as
   assert.deepEqual(of(f), []);
   f[page] = f[page].replace(`together from ${id}`, `together from ${id}, opening-77`);
   assert.deepEqual(of(f), ["Claim put together out of one that is gone"]);
+});
+
+// ---------- the base in use ----------
+
+const claimsOf = (...list) => `# P\nx\n\n${list.map(([id, text]) => `- ${text} #limits [^${id}]`).join("\n")}\n\n${list.map(([id, , quote = "The frame limit is 16,384 bytes."]) => `[^${id}]: "${quote}" · Ann, 2026 · sources/a.example/x-1.txt`).join("\n")}\n`;
+
+test("a figure the record doesn't show, a line that leans on another, a sheet too long, and a base nothing leads to are named", () => {
+  const f = { ...base(), "pages/opening/second.md": claimsOf(["o-1", "It holds 16,384 bytes, or 16.4k as some say."], ["o-2", "That limit is 900 bytes."], ["o-3", "A frame holds sixteen thousand and 384."]), "criteria/limits.md": `# limits\n\n- **Is it?** ${"x".repeat(25000)} [First page](../pages/opening/first.md) opening-1\n` };
+  f["index.md"] = f["index.md"].replace("## Occ", "- [Second](pages/opening/second.md): x\n\n## Occ");
+  const dir = folder(f); run("compact", dir);
+  const r = check(dir), p = r.problems;
+  assert.deepEqual(p.get("Figure that the claim's record doesn't show"), ["pages/opening/second.md:4 16.4", "pages/opening/second.md:5 900", "pages/opening/second.md:6 384"]);
+  assert.deepEqual(p.get("Claim that leans on another line").map((l) => l.split(" ")[0]), ["pages/opening/second.md:4", "pages/opening/second.md:5"]);
+  assert.equal(p.get("Sheet too long to be read each time").length, 1);
+  assert.match(r.text, /Occasions without a sheet in criteria\/: write-client\./, r.text);
+  assert.equal(p.get("Nothing leads an AI to this base"), undefined);
+  fs.rmSync(path.join(dir, "AGENTS.md"));
+  assert.equal(check(dir).problems.get("Nothing leads an AI to this base").length, 1);
+  const repo = folder({ "AGENTS.md": "Before you plan: open know/x/index.md\n", ".git/HEAD": "x", "know/x/pages/a/p.md": claimsOf(["a-1", "Y."]) });
+  assert.equal(check(path.join(repo, "know/x")).problems.get("Nothing leads an AI to this base"), undefined, "found from the repository's root");
+});
+
+test("find without Google goes by shared words, says so, and notes what was not there", () => {
+  const f = { ...base(), "terms.md": "| Word | Also called | Means |\n|---|---|---|\n| maglock | electromagnet, 전자석 자물쇠 | m |\n",
+    "pages/opening/second.md": claimsOf(["o-1", "Wire a maglock so that it opens when the power fails.", "opens when power fails"], ["o-2", "Players forget the first clue."], ["o-3", "문이 잠기면 안에서 열 수 있어야 한다."]) };
+  const dir = folder(f), env = { ...process.env, GEMINI_API_KEY: "" };
+  const go = (...a) => spawnSync(process.execPath, [PROGRAM, "find", dir, ...a], { encoding: "utf8", env }).stdout;
+  const first = go("--for", "plan one", "An electromagnet on the exit", "문이 잠겨 안에서 못 연다", "zebra");
+  assert.match(first, /^By shared words only/);
+  assert.match(first, /## An electromagnet on the exit\n- Wire a maglock[^\n]*\n {4}"opens when power fails" · Ann, 2026\n {4}pages\/opening\/second\.md/);
+  assert.match(first, /## 문이 잠겨 안에서 못 연다\n- 문이 잠기면/);
+  assert.match(first, /## zebra\nNothing in the base speaks of this/);
+  assert.match(go("--for", "plan one", "the maglock again"), /- \(given before for this work\) Wire a maglock/, "said once a work");
+  assert.match(go("--for", "plan two", "the maglock again"), /## the maglock again\n- Wire a maglock/, "another work starts anew");
+  const log = fs.readFileSync(path.join(dir, "use.tsv"), "utf8").trim().split("\n").map((l) => l.split("\t").slice(1));
+  assert.deepEqual([log[0], log[2]], [["plan one", "An electromagnet on the exit", "o-1"], ["plan one", "zebra", "-"]]);
+  assert.match(check(dir).text, /Looked for while working, and not in the base \(1\)[^\n]*\n {2}"zebra" \(plan one\)/);
+  fs.appendFileSync(path.join(dir, "pages/opening/second.md"), claimsOf(["o-9", "A zebra never fits."]));
+  assert.match(go("--missing"), /## zebra\n- A zebra never fits/);
+  assert.doesNotMatch(check(dir).text, /Looked for while working/, "asked again and there now");
+});
+
+test("what is found while working waits with the unchecked finds, its words held against the page", async () => {
+  const server = http.createServer((q, s) => { s.writeHead(q.url === "/no" ? 403 : 200, { "content-type": "text/html" }); s.end(`<p>${"Long page of words. ".repeat(30)}</p><p>A lantern was too precious to touch.</p>`); });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const dir = folder(base()), at = `http://127.0.0.1:${server.address().port}`;
+  try {
+    assert.match((await runAsync("note", dir, "--for", "plan one", "Testers left the lantern alone.", "A lantern was too precious to touch.", `${at}/a`, "Bo, 2026")).stdout, /^noted in finds\/_use\/plan-one\.md\n$/);
+    assert.match((await runAsync("note", dir, "x", "never said", `${at}/a`)).stderr, /do not stand in/);
+    assert.match((await runAsync("note", dir, "It is shut.", "shut", `${at}/no`)).stdout, /could not be saved/);
+  } finally { server.close(); }
+  const [x] = parseFinds(fs.readFileSync(path.join(dir, "finds/_use/plan-one.md"), "utf8"));
+  assert.equal(x.state, "found"); assert.equal(x.sources.length, 1);
+  await runAsync("compact", dir);
+  const r = check(dir);
+  assert.deepEqual([...r.problems], []);
+  assert.match(r.text, /Brought in while using the base, and checked by nobody yet: 2 finds/);
+  assert.match((await runAsync("find", dir, "the lantern nobody would touch")).stdout, /Testers left the lantern alone\. \(found while working; nobody has checked it\)\n {4}"A lantern was too precious to touch\." · Bo, 2026/);
+});
+
+test("with Google: nothing is sent before embed, only new claims after it, and the model may say that nothing fits", async () => {
+  const seen = [];
+  const server = http.createServer((q, s) => {
+    let b = ""; q.on("data", (d) => (b += d)).on("end", () => {
+      const ask = JSON.parse(b); seen.push([q.url.replace(/.*[/:]/, ""), ask, q.headers["x-goog-api-key"]]);
+      const vec = (t) => Array.from({ length: 768 }, (_, i) => (t.toLowerCase().includes(["maglock", "clue", "zebra"][i]) ? 1 : 0.01));
+      if (/batchEmbed/.test(q.url)) return s.end(JSON.stringify({ embeddings: ask.requests.map((r) => ({ values: vec(r.content.parts[0].text) })) }));
+      const c = ask.questions.r.criteria, hit = /zebra/.test(ask.input) ? "pnone" : "p000";
+      s.end(JSON.stringify({ answers: { r: { probabilities: Object.fromEntries(Object.keys(c).map((k) => [k, k === hit ? 0.9 : 0.01])) } } }));
+    });
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const env = { ...process.env, no_proxy: "127.0.0.1", NO_PROXY: "127.0.0.1", GEMINI_API_KEY: "k-1", RESEARCH_GOOGLE_URL: `http://127.0.0.1:${server.address().port}` };
+  const go = (...a) => new Promise((done) => execFile(process.execPath, [PROGRAM, ...a], { encoding: "utf8", env }, (e, stdout, stderr) => done(stdout + stderr)));
+  const dir = folder({ ...base(), "pages/opening/second.md": claimsOf(["o-1", "Wire a maglock to fail open."], ["o-2", "Players forget the first clue."]) });
+  try {
+    await go("compact", dir); await go("find", dir, "the maglock");
+    assert.equal(seen.length, 0, "a key alone sends nothing");
+    assert.match(await go("embed", dir), /3 claims, 3 of them sent/);
+    fs.appendFileSync(path.join(dir, "pages/opening/second.md"), claimsOf(["o-3", "A third one."]));
+    assert.match(await go("compact", dir), /4 claims, 1 of them sent/);
+    const out = await go("find", dir, "a clue nobody recalls", "a zebra walks in");
+    assert.match(out, /## a clue nobody recalls\n- Players forget the first clue\./);
+    assert.match(out, /## a zebra walks in\nNothing in the base speaks of this/);
+    assert.ok(seen.every(([, , k]) => k === "k-1"));
+    server.close(); server.closeAllConnections();
+    env.GEMINI_API_KEY = "";
+    assert.match(await go("find", dir, "the maglock"), /^By shared words only, since no GEMINI_API_KEY[^\n]*\n\n## the maglock\n- Wire a maglock/);
+  } finally { server.close(); }
+});
+
+test("a base carries its program, for whoever has no plugin", () => {
+  const dir = folder(base()); run("compact", dir);
+  const r = spawnSync(process.execPath, [path.join(dir, "research.mjs"), "find", dir, "frame"], { encoding: "utf8", env: { ...process.env, GEMINI_API_KEY: "" } });
+  assert.match(r.stdout, /A frame may hold 16384 bytes/);
 });

@@ -1,6 +1,6 @@
 ---
 name: checker
-description: Opens the source behind finds of the recursive-deep-research skill and writes on each find whether the source says that, in that sense. Sent with the finds to check; not for general use.
+description: Opens the source behind finds of the recursive-deep-research skill and writes on each find whether the source says that, in that sense; or reads refined claims back against their sources. Sent with the finds to check; not for general use.
 model: sonnet
 omitClaudeMd: true
 tools: WebSearch, Bash, PowerShell, Read, Grep, Glob, Edit
@@ -21,4 +21,6 @@ In a base, leave a find that would neither help anyone at work nor let them unde
 
 What you read beside a find, that no find has and that somebody at work would need: add it as a find of its own in the same form, its words copied from the saved source, marked `[checked]`. You have just read it where it stands. A few at most, not a second search.
 
-Write nothing but these marks, mended sentences, owners' words and those few finds. Then run `node "${CLAUDE_PLUGIN_ROOT}/scripts/research.mjs" check <folder> <the file>` and mend each quote it cannot find. Reply with what you changed that matters to someone deciding, in at most ten lines.
+**Sent for claims instead of finds:** they stand on pages, `pages/<area>/<subject>.md`, each with its record below. Take those your brief names, or about ten of an area, the ones the check names first. Hold the sentence against the quotes and the saved source: who says it, how much of it, of what and when; is each figure in the record; did one case become a rule, a guess a fact, somebody's question an answer; are two cases run together under one condition? Mend the sentence, or put the source's missing words into its record; leave its number and its tags. A claim that nothing bears out goes to `cut.md` with its number and why. When most of what you read had to be mended, say so: then the whole area needs it.
+
+Write nothing but these marks, mended sentences and records, owners' words and those few finds. Then run `node "${CLAUDE_PLUGIN_ROOT}/scripts/research.mjs" check <folder> <the file>` and mend each quote it cannot find. Reply with what you changed that matters to someone deciding, in at most ten lines.

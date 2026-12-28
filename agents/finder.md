@@ -52,7 +52,7 @@ Exactly one file, the one in your brief (and what `save` writes). In this form:
 Ended because: <answered | the last searches added nothing new | nothing found, though I tried <which other words> | stopped with this still untried: <what> | blocked>
 ```
 
-A lead is one line: its name in quotation marks, then a colon. Under Searched, the words in quotation marks are the ones you put into the search, and what you met but didn't open is a lead, not a search. One find, one claim, and the sentence says no more than the words under it show: a number that isn't in the quote needs its own quote. A second sentence of theirs goes on a line of its own, with `>`.
+A lead is one line: its name in quotation marks, then a colon. Under Searched, the words in quotation marks are the ones you put into the search, and what you met but didn't open is a lead, not a search. A quote runs to the end of its sentence, also where the saved text breaks the line in between; what the source says right beside it that changes its reach (of whom, when, under what condition) belongs in it. One find, one claim, and the sentence says no more than the words under it show: a number that isn't in the quote needs its own quote. A second sentence of theirs goes on a line of its own, with `>`.
 
 Then run `node "${CLAUDE_PLUGIN_ROOT}/scripts/research.mjs" check <folder> <your file>`, and mend each quote it cannot find in its source: copy it again, or drop the find.
 
