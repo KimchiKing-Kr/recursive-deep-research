@@ -147,6 +147,42 @@ test("news is a mark beside the uses, not a use", () => {
   assert.equal(check(folder(f)).problems.get("Claim without a use")?.length, 1);
 });
 
+test("the user's words are left out whole, over empty lines, tables of their own and a bold label", () => {
+  for (const label of ["In the user's words:", "**In the user's words:**"]) {
+    const dir = folder({ "map.md": `# t\nGoal: g\n${label} first\n\nSECRET one\n# SECRET two\n| SECRET | three |\n\nSettled: s\n\n| Area | State | Date | Searched | Open questions | Finds |\n|---|---|---|---|---|---|\n| a | not visited | | | | |\n` }), to = path.join(folder({ "x.md": "" }), "out");
+    const r = run("export", dir, to), out = fs.readFileSync(path.join(to, "map.md"), "utf8");
+    assert.doesNotMatch(out, /SECRET|first/, r.stdout + r.stderr);
+    assert.match(out, /Goal: g\nSettled: s\n\n\| Area/);
+  }
+});
+
+test("a lead is not taken for followed by an area nobody visited, nor by the ends of two searches", () => {
+  const map = '# t\n\n| Area | State | Date | Searched | Open questions | Finds |\n|---|---|---|---|---|---|\n| fatigue | not visited | | | | |\n| b | digging | 2026-01-01 | "escape", "room design" | | |\n';
+  const dir = folder({ "map.md": map, "finds/b/q.md": '# q\n\n## Searched\n- "wind": a\n- "power": b\n\n## Leads\n- "fatigue": x\n- "wind power": x\n- "escape room": x\n- "room design": x\n\nEnded because: done\n' });
+  const got = run("leads", dir).stdout;
+  for (const l of ["fatigue", "wind power", "escape room"]) assert.match(got, new RegExp(`"${l}"`));
+  assert.doesNotMatch(got, /"room design"/);
+});
+
+test("a quote is held against the source under it, and an answer's against the source beside it", () => {
+  const f = { "map.md": "# t\nfinds/a\n", "sources/h/a.txt": "address: https://h/a\n\nThe sky is blue today.", "sources/h/b.txt": "address: https://h/b\n\nThe grass is green today.",
+    "finds/a/q.md": "- [checked] c\n  > The sky is blue today.\n  sources/h/b.txt\n  > The grass is green today.\n  sources/h/a.txt\n",
+    "answer.md": '# a\n"The ocean is made of sugar" (sources/h/a.txt)\n' };
+  const got = check(folder(f)).problems;
+  assert.equal(got.get("Quote not found in its source")?.length, 2);
+  assert.equal(got.get("Answer's quote not found in the source beside it")?.length, 1);
+});
+
+test("a claim is not its own evidence, an area may begin with a digit, and cut.md may speak of a claim that stands", () => {
+  const page = (r) => `# p\nx\n\n- One. #limits [^19th-1]\n- Two. #limits [^19th-2]\n\n${r}\n`;
+  const at = (r, cut = "") => check(folder({ ...base(), "pages/opening/first.md": page(r), "cut.md": cut })).problems;
+  assert.equal(at("[^19th-1]: put together from 19th-2\n[^19th-2]: put together from 19th-1").get("Claim put together out of nothing but itself")?.length, 2);
+  const sound = '[^19th-1]: "The frame limit is \'16,384\' bytes." · spec, 2026 · sources/a.example/x-1.txt\n[^19th-2]: put together from 19th-1';
+  const got = at(sound, "- 19th-3: says the same as 19th-1, which has its words now\n");
+  for (const k of ["Claim put together out of nothing but itself", "Record without a quote", "Claim number that was cut"]) assert.equal(got.get(k), undefined, k);
+  assert.equal(at(sound, "- 19th-1, 19th-2: wrong\n").get("Claim number that was cut")?.length, 2);
+});
+
 test("an occasion with too many claims is split by area, and what is still too long is named", () => {
   const f = base(), many = (a, n) => `# ${a}\n${Array.from({ length: n }, (_, i) => `- Claim ${a} ${i}. #limits [^${a}-${i + 1}]`).join("\n")}\n`;
   f["pages/big/one.md"] = many("big", 150); f["pages/huge/one.md"] = many("huge", 250);

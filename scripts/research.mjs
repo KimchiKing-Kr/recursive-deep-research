@@ -221,13 +221,15 @@ export function parseFinds(text) {
   for (let i = 0; i < lines.length; i++) {
     const m = lines[i].match(/^- \[(found|checked|wrong|filed|cut)\b:?\s*([^\]]*)\]\s*(.*)$/i);
     if (!m) continue;
-    const f = { state: m[1].toLowerCase(), note: m[2].trim(), claim: m[3].trim(), quotes: [], sources: [], unsaved: "", line: i + 1 };
+    const f = { state: m[1].toLowerCase(), note: m[2].trim(), claim: m[3].trim(), quotes: [], sources: [], own: [], unsaved: "", line: i + 1 };
     let q = null;
     for (i++; i < lines.length && !/^(- |#)/.test(lines[i]); i++) {
       const quote = lines[i].match(/^\s*>\s?(.*)$/);
       if (quote) { if (q === null) { q = f.quotes.length; f.quotes.push(quote[1]); } else f.quotes[q] += `\n${quote[1]}`; continue; }
       q = null;
-      f.sources.push(...(lines[i].match(SOURCE) ?? []));
+      const here = lines[i].match(SOURCE) ?? [];
+      f.sources.push(...here);
+      if (here.length && f.quotes.length) (f.own[f.quotes.length - 1] ??= []).push(...here);
       f.unsaved ||= lines[i].match(/https?:\/\/[^\s<>]+/)?.[0] ?? "";
     }
     if (f.sources.length) f.unsaved = "";
@@ -299,8 +301,9 @@ function openLeads(folder, findFiles, map) {
   const texts = findFiles.filter((f) => fs.existsSync(f)).map((f) => ({ name: slash(path.relative(path.join(folder, "finds"), f)), t: read(f), at: fs.statSync(f).mtimeMs })).sort((a, b) => b.at - a.at);
   // What was put into a search box: the words in quotation marks before the colon, or all that stands before it.
   const asked = (t) => section(t, "Searched").split("\n").map((l) => { const said = l.split(/:\s/)[0]; return [...said.matchAll(/["“”](.+?)["“”]/g)].map((m) => m[1]).join("\n") || said; }).join("\n");
-  const cells = (map ?? "").split("\n").filter((l) => /^\|/.test(l)).slice(2).map((l) => l.split("|")).map((c) => `${c[1] ?? ""}\n${c[4] ?? ""}`).join("\n");
-  const seen = words([cells, section(map ?? "", "Out of scope"), ...texts.map(({ t }) => `${t.match(/^# .*$/m)?.[0] ?? ""}\n${asked(t)}`)].join("\n"));
+  const cells = (map ?? "").split("\n").filter((l) => /^\|/.test(l)).slice(2).map((l) => l.split("|")).flatMap((c) => [/not visited/i.test(c[2] ?? "") ? "" : c[1] ?? "", ...(c[4] ?? "").split(/["“”]/)]);
+  // Each search by itself: "escape" and "room design" together never asked for an escape room.
+  const seen = [...cells, ...section(map ?? "", "Out of scope").split("\n"), ...texts.flatMap(({ t }) => [t.match(/^# .*$/m)?.[0] ?? "", ...asked(t).split("\n")])].filter((l) => l.trim()).map(words);
   const saved = new Set(fs.existsSync(addresses) ? read(addresses).split("\n").map((l) => sameAddress(l.split("\t")[1] ?? "")).filter(Boolean) : []);
   const refused = new Set(texts.flatMap(({ t }) => addressesIn(section(t, "Blocked")).map(sameAddress)));
   const leads = new Map();
@@ -313,7 +316,7 @@ function openLeads(folder, findFiles, map) {
   }
   // The same thing named in two lines, once alone and once among others.
   for (const [k, l] of leads) for (const [j, m] of leads) if (k !== j && l.names.length === 1 && m.names.length > 1 && m.names.some((n) => bare(n) === k)) { l.by.forEach((b) => m.by.add(b)); l.urls.forEach((v, u) => m.urls.set(u, v)); leads.delete(k); break; }
-  const untouched = [...leads.values()].filter((l) => !l.names.some((n) => standsIn(n, seen))).map((l) => ({ ...l, left: [...l.urls].filter(([u]) => !saved.has(u)) })).filter((l) => !l.urls.size || l.left.length);
+  const untouched = [...leads.values()].filter((l) => !l.names.some((n) => seen.some((t) => standsIn(n, t)))).map((l) => ({ ...l, left: [...l.urls].filter(([u]) => !saved.has(u)) })).filter((l) => !l.urls.size || l.left.length);
   const shut = (l) => l.left.length > 0 && l.left.every(([u]) => refused.has(u)), turn = new Map();
   // Those met more than once first; then a turn for each finds file, the newest first, so that none hides the others.
   for (const l of untouched) { const f = [...l.by][0]; l.turn = turn.get(f) ?? 0; turn.set(f, l.turn + 1); }
@@ -357,7 +360,7 @@ export function check(folder, only) {
       for (const s of [...x.sources.map((s) => s.replace(/(-[0-9a-f]{8})-[0-9a-f]{8}\.txt$/, "$1.txt")), ...(URL.canParse(x.unsaved) ? [`sources/${sourceName(x.unsaved)}.txt`] : [])]) namedIn.set(s, (namedIn.get(s) ?? new Set()).add(f));
       if (x.unsaved && x.quotes.length && !["checked", "filed"].includes(x.state)) unsaved++;
       else if (!x.quotes.length || !x.sources.length) add("Find without a quote and a saved source", at);
-      else for (const q of x.quotes) testQuote(q, x.sources, at);
+      else x.quotes.forEach((q, i) => testQuote(q, x.own[i] ?? x.sources, at));
       if ((x.state === "wrong" || x.state === "cut" || x.state === "filed") && !x.note) add(`[${x.state}] without ${x.state === "filed" ? "its claim" : "a reason"}`, at);
     }
     if (!finds.length && !/^Ended because:/m.test(text)) add("Finds file with no finds and no reason it ended", rel(f));
@@ -388,6 +391,11 @@ export function check(folder, only) {
       // Words the answer quotes, which stand in finds that nobody checked.
       const quoted = [...read(answer).matchAll(/["“]([^"“”\n]{8,}?)["”]/g)].map((m) => m[1]).filter((q) => q.length >= 25 || q.trim().split(/\s+/).length > 2);
       for (const q of quoted) { const of = all.filter((x) => x.quotes.some((y) => quoteIn(q, y))); if (of.length && !of.some((x) => x.state === "checked" || x.state === "filed")) add("Answer quotes what nobody checked", `"${q.slice(0, 60)}": ${of.map((x) => x.at).join(", ")}`); }
+      // Words in quotation marks beside a saved source stand in it, or in another one named there.
+      for (const l of read(answer).split("\n")) {
+        const beside = [...new Set(l.match(SOURCE) ?? [])].map(source).filter((t) => t !== null);
+        if (beside.length) for (const q of quoted) if (l.includes(q) && !beside.some((t) => standsIn(q, t)) && !all.some((x) => x.quotes.some((y) => quoteIn(q, y)))) add("Answer's quote not found in the source beside it", `"${q.slice(0, 60)}"`);
+      }
       for (const s of named) {
         const of = all.filter((x) => x.sources.includes(s));
         if (!of.some((x) => x.state === "checked" || x.state === "filed")) add("Answer rests on what nobody checked", `${s}: ${of.map((x) => x.at).join(", ") || "in no find"}`);
@@ -421,8 +429,8 @@ export function check(folder, only) {
         if (!claims.some((c) => c.ids.includes(id))) add("Record no claim uses", `${rel(f)} [^${id}]`);
         const quotes = recordQuotes(r.text);
         // A claim put together out of others has no words of anybody's; its record names those it rests on.
-        const parts = quotes.length ? [] : [...r.text.matchAll(/(?<![\p{L}\p{N}_/.-])[\p{L}][\p{L}\p{N}_-]*-\d+(?![\p{L}\p{N}_-])/gu)].map((m) => m[0]);
-        if (parts.length) joined.push([`${rel(f)}:${r.line} [^${id}]`, parts]);
+        const parts = quotes.length ? [] : [...r.text.matchAll(/(?<![\p{L}\p{N}_/.-])(?=[\p{N}_-]*\p{L})[\p{L}\p{N}][\p{L}\p{N}_-]*-\d+(?![\p{L}\p{N}_-])/gu)].map((m) => m[0]);
+        if (parts.length) joined.push([`${rel(f)}:${r.line} [^${id}]`, parts, id]);
         else if (!quotes.length) add("Record without a quote", `${rel(f)}:${r.line} [^${id}]`);
         for (const q of quotes) if (q.sources.length) {
           testQuote(q.quote, q.sources, `${rel(f)}:${r.line}`);
@@ -432,6 +440,10 @@ export function check(folder, only) {
       }
     }
     for (const [at, parts] of joined) for (const id of new Set(parts)) if (!claimAt.has(id)) add("Claim put together out of one that is gone", `${at} ${id}`);
+    // At the bottom of it stands somebody's words, not the claim itself.
+    const made = new Map(joined.map(([, parts, id]) => [id, parts]));
+    const rests = (id, way = new Set()) => (!made.has(id) ? claimAt.has(id) : !way.has(id) && made.get(id).some((p) => rests(p, new Set([...way, id]))));
+    for (const [at, parts, id] of joined) if (parts.every((p) => claimAt.has(p)) && !rests(id)) add("Claim put together out of nothing but itself", at);
     const criteria = files(path.join(folder, "criteria"));
     for (const f of criteria) {
       // A question an AI judges by rests on claims that stand. Its claims' numbers stand last in it.
@@ -491,7 +503,8 @@ export function check(folder, only) {
 // The host is written either way; a path is not. On arXiv the abstract, the PDF and the page are one paper.
 const sameAddress = (u) => u.trim().replace(/^https?:\/\/(www\.)?/i, "").replace(/#.*$/, "").replace(/\/+$/, "").replace(/^[^/?]+/, (h) => h.toLowerCase()).replace(/^arxiv\.org\/(?:abs|pdf|html)\/(.+?)(?:v\d+)?(?:\.pdf)?$/, "arxiv.org/$1");
 
-const cutHas = (folder, id) => { const f = path.join(folder, "cut.md"); return fs.existsSync(f) && new RegExp(`(?<![\\p{L}\\p{N}-])${id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}-])`, "u").test(read(f)); };
+// The numbers a line of cut.md begins with; one it only speaks of still stands.
+const cutHas = (folder, id) => { const f = path.join(folder, "cut.md"); return fs.existsSync(f) && read(f).split("\n").some((l) => (l.match(/^[\s*|`[^-]*((?:[\p{L}\p{N}][\p{L}\p{N}_-]*-\d+[\s,;`*\]]*(?:and\s+)?)+)/u)?.[1].match(/[\p{L}\p{N}][\p{L}\p{N}_-]*-\d+/gu) ?? []).includes(id)); };
 
 // Each link to a file beside it: the file, and the heading in it when one is named.
 function links(file) {
@@ -573,7 +586,14 @@ function exportTo(folder, to) {
   const plain = (f, t) => t.replace(/\[([^\]]*)\]\((?!https?:|mailto:|#)<?([^)>\s]+)>?\)/g, (m, name, l) => { const r = inside(f, l); return /^sources\/.*\.txt$/.test(r) ? `${name}, ${address(r)}` : from.some((x) => slash(path.relative(folder, x)) === r) ? m : name; })
     .replace(new RegExp(`(?:\\.\\.?/)*(${SOURCE.source})`, "g"), (m, s) => address(s));
   // What they said for this search only is theirs, and the place it lasts in may be open to others.
-  const mine = (t) => t.replace(/^In the user's words:[\s\S]*?\n(?=Settled:|\s*\n|\||#)/m, "");
+  // All of it, over empty lines and whatever else they wrote, up to what the map says next.
+  const LABEL = /^[\s*_-]*In the user's words\b/im;
+  const mine = (t) => {
+    const at = t.search(LABEL);
+    if (at < 0) return t;
+    const rest = t.slice(at), next = [/^[*_]*Settled\b.*:/m, /^\|.*\|[ \t]*\n\|[\s:|-]+\|/m, /^## (?:Not yet nameable|Out of scope|Way of searching|Leads)/m].map((r) => rest.search(r)).find((n) => n > 0);
+    return t.slice(0, at) + (next === undefined ? "" : rest.slice(next));
+  };
   fs.mkdirSync(to, { recursive: true });
   const map = read(from[0]), { open } = openLeads(folder, files(path.join(folder, "finds")), map), kept = [], notes = [];
   for (const f of from) {
@@ -584,6 +604,7 @@ function exportTo(folder, to) {
     else {
       const text = mine(map).replace(/^## Leads[^\n]*\n[\s\S]*?(?=^## |(?![\s\S]))/m, "").trimEnd();
       if (mine(map) !== map) notes.push("The map's line with the user's own words was left out; put it back where only they can read it.");
+      else notes.push("The map has no line \"In the user's words:\", so nothing was left out: see that it doesn't carry their words elsewhere.");
       fs.writeFileSync(path.join(to, r), `${plain(f, text)}\n${open.length ? `\n## Leads nobody followed\n${open.map((l) => `- "${l.name.replace(/["“”]/g, "'")}"${l.left[0] ? ` ${l.left[0][1]}` : ""}: ${l.why}`).join("\n")}\n` : ""}`);
     }
     kept.push(slash(r));
