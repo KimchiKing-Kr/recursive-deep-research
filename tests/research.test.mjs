@@ -480,7 +480,7 @@ test("a figure the record doesn't show, a line that leans on another, a sheet to
   f["index.md"] = f["index.md"].replace("## Occ", "- [Second](pages/opening/second.md): x\n\n## Occ");
   const dir = folder(f); run("compact", dir);
   const r = check(dir), p = r.problems;
-  assert.deepEqual(p.get("Figure that the claim's record doesn't show"), ["pages/opening/second.md:4 16.4", "pages/opening/second.md:5 900", "pages/opening/second.md:6 384"]);
+  assert.deepEqual(p.get("Figure that the claim's record doesn't show"), ["pages/opening/second.md:4 16.4k", "pages/opening/second.md:5 900", "pages/opening/second.md:6 384"]);
   assert.deepEqual(p.get("Claim that leans on another line").map((l) => l.split(" ")[0]), ["pages/opening/second.md:4", "pages/opening/second.md:5"]);
   assert.equal(p.get("Sheet too long to be read each time").length, 1);
   assert.match(r.text, /Occasions without a sheet in criteria\/: write-client\./, r.text);
@@ -501,14 +501,16 @@ test("find without Google goes by shared words, says so, and notes what was not 
   assert.match(first, /## An electromagnet on the exit\n- Wire a maglock[^\n]*\n {4}"opens when power fails" · Ann, 2026\n {4}pages\/opening\/second\.md/);
   assert.match(first, /## 문이 잠겨 안에서 못 연다\n- 문이 잠기면/);
   assert.match(first, /## zebra\nNothing in the base speaks of this/);
-  assert.match(go("--for", "plan one", "the maglock again"), /- \(given before for this work\) Wire a maglock/, "said once a work");
+  assert.match(go("--for", "plan one", "the maglock again"), /- Wire a maglock[^\n]*\(given before for this work\)\n {4}"/, "marked, and whole all the same");
   assert.match(go("--for", "plan two", "the maglock again"), /## the maglock again\n- Wire a maglock/, "another work starts anew");
   const log = fs.readFileSync(path.join(dir, "use.tsv"), "utf8").trim().split("\n").map((l) => l.split("\t").slice(1));
   assert.deepEqual([log[0], log[2]], [["plan one", "An electromagnet on the exit", "o-1"], ["plan one", "zebra", "-"]]);
   assert.match(check(dir).text, /Looked for while working, and not in the base \(1\)[^\n]*\n {2}"zebra" \(plan one\)/);
   fs.appendFileSync(path.join(dir, "pages/opening/second.md"), claimsOf(["o-9", "A zebra never fits."]));
   assert.match(go("--missing"), /## zebra\n- A zebra never fits/);
-  assert.doesNotMatch(check(dir).text, /Looked for while working/, "asked again and there now");
+  assert.match(check(dir).text, /Looked for while working/, "by words nobody knows that it fits");
+  assert.match(go("--for", "plan one", "--none", "the first clue is forgotten"), /noted as missing: 1/);
+  assert.match(check(dir).text, /not in the base \(2\)/);
 });
 
 test("what is found while working waits with the unchecked finds, its words held against the page", async () => {
@@ -541,12 +543,14 @@ test("with Google: nothing is sent before embed, only new claims after it, and t
     });
   });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
-  const env = { ...process.env, no_proxy: "127.0.0.1", NO_PROXY: "127.0.0.1", GEMINI_API_KEY: "k-1", RESEARCH_GOOGLE_URL: `http://127.0.0.1:${server.address().port}` };
+  const env = { ...process.env, no_proxy: "127.0.0.1", NO_PROXY: "127.0.0.1", GEMINI_API_KEY: "k-1", RESEARCH_GOOGLE: "", RESEARCH_GOOGLE_URL: `http://127.0.0.1:${server.address().port}` };
   const go = (...a) => new Promise((done) => execFile(process.execPath, [PROGRAM, ...a], { encoding: "utf8", env }, (e, stdout, stderr) => done(stdout + stderr)));
   const dir = folder({ ...base(), "pages/opening/second.md": claimsOf(["o-1", "Wire a maglock to fail open."], ["o-2", "Players forget the first clue."]) });
   try {
     await go("compact", dir); await go("find", dir, "the maglock");
+    assert.match(await go("embed", dir), /RESEARCH_GOOGLE=yes/);
     assert.equal(seen.length, 0, "a key alone sends nothing");
+    env.RESEARCH_GOOGLE = "yes";
     assert.match(await go("embed", dir), /3 claims, 3 of them sent/);
     fs.appendFileSync(path.join(dir, "pages/opening/second.md"), claimsOf(["o-3", "A third one."]));
     assert.match(await go("compact", dir), /4 claims, 1 of them sent/);
@@ -555,9 +559,20 @@ test("with Google: nothing is sent before embed, only new claims after it, and t
     assert.match(out, /## a zebra walks in\nNothing in the base speaks of this/);
     assert.ok(seen.every(([, , k]) => k === "k-1"));
     server.close(); server.closeAllConnections();
-    env.GEMINI_API_KEY = "";
-    assert.match(await go("find", dir, "the maglock"), /^By shared words only, since no GEMINI_API_KEY[^\n]*\n\n## the maglock\n- Wire a maglock/);
+    env.RESEARCH_GOOGLE = "";
+    assert.match(await go("find", dir, "the maglock"), /^By shared words only \(asking by meaning goes through Google[^\n]*\n\n## the maglock\n- Wire a maglock/);
   } finally { server.close(); }
+});
+
+test("what find brings fits into what a tool shows, and a second look at the same work begins with the same claims", () => {
+  const long = Array.from({ length: 60 }, (_, i) => [`o-${i + 1}`, `Paint wall ${i} ${"slowly and with care ".repeat(12)}.`, `paint ${"it ".repeat(90)}`]);
+  const dir = folder({ ...base(), "pages/opening/second.md": claimsOf(...long, ["o-90", "Wire a maglock to fail open."]) }), go = (...a) => run("find", dir, "--for", "p", ...a).stdout;
+  const spots = Array.from({ length: 300 }, (_, i) => `paint wall ${i} slowly`), all = go(...spots);
+  assert.ok(all.length < 30000, String(all.length));
+  assert.match(all, /Not shown, too much for once; ask again for these: "paint wall/);
+  go("the maglock"); assert.match(go("the maglock"), /## the maglock\n- Wire a maglock[^\n]*\(given before for this work\)\n {4}"/);
+  fs.rmSync(path.join(dir, "use.tsv")); fs.mkdirSync(path.join(dir, "use.tsv"));
+  assert.match(run("find", dir, "the maglock").stdout + run("find", dir, "the maglock").stderr, /Wire a maglock/, "a base that can't be written to still answers");
 });
 
 test("a base carries its program, for whoever has no plugin", () => {

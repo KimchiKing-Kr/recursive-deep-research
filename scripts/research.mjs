@@ -15,13 +15,16 @@
 //                                             whoever consults it without the plugin
 //   find <folder> [--for <work>] "<spot>"...  what the base has on each spot of a piece of work: a few claims, with who
 //                                             says them. use.tsv notes what was given for which work and what was not
-//                                             there; --missing asks again for all that was not
+//                                             there; --none "<spot>" notes that none of what came fits, --missing asks
+//                                             again for all that was not there
 //   note <folder> [--for <work>] "<what it says>" "<their exact words>" <url> ["<who, when>"]
 //                                             something found elsewhere while working: saves the page, sees that the words
 //                                             stand in it, and lays it with the finds nobody has checked yet
 //   embed <folder>                            lets find go by meaning, with Google's models: sends every claim there, and
-//                                             from then on each spot. Needs GEMINI_API_KEY, and the user's yes. Never run,
-//                                             nothing is sent and find goes by shared words
+//                                             from then on each spot. Needs GEMINI_API_KEY and RESEARCH_GOOGLE=yes, which
+//                                             whoever's words are sent has agreed to: a base passes from hand to hand, and
+//                                             a key may be there for something else. Without both nothing is sent, and find
+//                                             goes by shared words
 //   leads <folder>                            all the leads nobody has followed; check shows the first of them
 //   export <folder> <to>                      map.md, answer.md and calc/ of a temporary folder, put where they last: a
 //                                             web address in place of each saved source, no links into what stays behind
@@ -37,7 +40,9 @@ import { fileURLToPath } from "node:url";
 const MADE = "<!-- made by compact from pages/; change the page, not this -->";
 const MAX_LINES = 200, MAX_ROWS = 50, SHOWN = 10, LEADS_SHOWN = 25, SEVERAL = 3;
 // What is read whole each time the work is done; and what can be opened at once, in bytes.
-const MAX_SHEET = 24_000, MAX_OPEN = 90_000;
+const MAX_SHEET = 6_000, MAX_OPEN = 90_000;
+// Roughly what a model reads: four letters a token, and seven for ten signs of a writing that isn't Latin.
+const tokens = (t) => { const other = (t.match(/[^\x00-\u024f]/g) ?? []).length; return Math.round((t.length - other) / 4 + other * 0.7); };
 // Where finds lie that somebody brought while using the base.
 const USE = "_use";
 const slash = (p) => p.split(path.sep).join("/");
@@ -407,7 +412,7 @@ export function check(folder, only) {
       // Words in quotation marks beside a saved source stand in it, or in another one named there.
       for (const l of read(answer).split("\n")) {
         const beside = [...new Set(l.match(SOURCE) ?? [])].map(source).filter((t) => t !== null);
-        if (beside.length) for (const q of quoted) if (l.includes(q) && !beside.some((t) => standsIn(q, t)) && !all.some((x) => x.quotes.some((y) => quoteIn(q, y)))) add("Answer's quote not found in the source beside it", `"${q.slice(0, 60)}"`);
+        if (beside.length) for (const q of quoted) if (l.includes(q) && !beside.some((t) => standsIn(q, t))) add("Answer's quote not found in the source beside it", `"${q.slice(0, 60)}"`);
       }
       for (const s of named) {
         const of = all.filter((x) => x.sources.includes(s));
@@ -467,14 +472,15 @@ export function check(folder, only) {
       // A question an AI judges by rests on claims that stand. Its claims' numbers stand last in it.
       const lines = read(f).split("\n"), items = [];
       let item = null;
-      lines.forEach((l, i) => { if (/^(?:[-*+]|\d+[.)]) /.test(l)) items.push(item = { text: l, line: i + 1 }); else if (!l.trim() || /^#/.test(l)) item = null; else if (item) item.text += ` ${l.trim()}`; if (/^## /.test(l)) lines.tried ??= i + 1; });
+      lines.forEach((l, i) => { if (/^(?:[-*+]|\d+[.)]) /.test(l)) items.push(item = { text: l, line: i + 1 }); else if (!l.trim() || /^#/.test(l)) item = null; else if (item) item.text += ` ${l.trim()}`; if (/^## Tried on/i.test(l)) lines.tried ??= i + 1; });
       for (const x of items.filter((y) => !lines.tried || y.line < lines.tried)) {
         const ids = x.text.match(/(?:[\p{L}\p{N}][\p{L}\p{N}_-]*-\d+(?:[\s,;.]+|$))+$/u)?.[0].split(/[\s,;.]+/).filter(Boolean) ?? [];
         if (!ids.length) add("Criterion that rests on no claim", `${rel(f)}:${x.line}`);
         for (const id of ids) if (!claimAt.has(id)) add("Criterion rests on a claim that is gone", `${rel(f)}:${x.line} ${id}`);
       }
-      const n = lines.slice(0, (lines.tried ?? lines.length + 1) - 1).join("\n").length;
-      if (n > MAX_SHEET) add("Sheet too long to be read each time", `${rel(f)}: ${n} characters before "Tried on"; keep it under ${MAX_SHEET}`);
+      const n = tokens(lines.join("\n"));
+      if (n > MAX_SHEET) add("Sheet too long to be read each time", `${rel(f)}: about ${n} tokens; keep it under ${MAX_SHEET}`);
+      if (!listed.has(f)) add("Sheet in no index", rel(f));
     }
     for (const f of findFiles) for (const x of parseFinds(read(f))) if (x.state === "filed") x.note.split(/[\s,]+/).filter(Boolean).forEach((id) => { filed.add(id); if (!claimAt.has(id) && !cutHas(folder, id)) add("Find filed under a claim that is on no page", `${rel(f)}:${x.line} ${id}`); });
     for (const f of [...indexes, ...pages, ...criteria, mapFile, path.join(folder, "answer.md")].filter((p) => fs.existsSync(p))) for (const [l, part] of links(f)) if (!fs.existsSync(l)) add("Dead link", `${rel(f)} -> ${rel(l)}`); else if (part && l.endsWith(".md") && !headings(l).has(part)) add("Dead link", `${rel(f)} -> ${rel(l)}#${part}`);
@@ -489,7 +495,7 @@ export function check(folder, only) {
     noSheet = [...agreed].filter((u) => !sheets.has(u));
     if (pages.some((p) => !isIndex(p))) {
       // An AI told only "review this" doesn't think of a base; the line it reads anyway has to name the work.
-      if (!pointer(folder)) add("Nothing leads an AI to this base", "no AGENTS.md or CLAUDE.md above it names its index.md (base.md, \"Whoever consults it\")");
+      if (!pointer(folder)) add("Nothing leads an AI to this base", "no AGENTS.md or CLAUDE.md above it names its index.md (base.md, \"Whoever works from it\")");
       const want = briefs(folder), have = files(path.join(folder, "brief"));
       // What lies ready as an example is used when a sheet was tried on it.
       const tried = new Set(criteria.flatMap((f) => links(f).map(([l]) => rel(l))));
@@ -513,6 +519,8 @@ export function check(folder, only) {
   if (noSheet.length) out.push(`Occasions without a sheet in criteria/: ${noSheet.join(", ")}.`);
   const shelf = states.get(USE)?.found ?? 0;
   if (shelf && !only) out.push(`Brought in while using the base, and checked by nobody yet: ${shelf} finds in finds/${USE}/.`);
+  const apart = only ? [] : [...fieldsOf(folder)];
+  if (apart.length) out.push(`Areas marked as another field's: ${apart.map(([a, f]) => `${a} (${f})`).join(", ")}.`);
   const gone = only ? [] : missing(folder);
   if (gone.length) out.push(`Looked for while working, and not in the base (${gone.length}); once something was dug, ask again with: find <folder> --missing`, ...gone.slice(-LEADS_SHOWN).map((r) => `  "${r.spot.slice(0, 160)}"${r.work ? ` (${r.work})` : ""}`));
   // One source brought by many finders is one voice, however often it comes.
@@ -527,11 +535,16 @@ export function check(folder, only) {
   return { text: out.join("\n"), problems };
 }
 
-// Figures by their digits alone, so that "$10k", "10,000" and "10 000" are one, "2.2 million" is 2 200 000, and what the
-// record spells out ("fifteen") counts there.
+// Figures by their digits, however they are written: "10,000", "10 000" and "$10k" are one, and "fifteen" is 15.
 const NUMBERS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, hundred: 100, half: 50, third: 33, quarter: 25 };
-const figures = (t) => [...t.normalize("NFKC").matchAll(/\d+(?:[.,]\d+|[ ]\d{3}(?!\d))*/g)].map((m) => [m[0], m[0].replace(/\D/g, "").replace(/^0+|0+$/g, "") || "0"]);
-const notShown = (claim, rec) => { const has = new Set([...figures(rec).map(([, n]) => n), ...[...rec.toLowerCase().matchAll(/[a-z]+/g)].map((m) => NUMBERS[m[0]]).filter(Boolean).map((n) => String(n).replace(/0+$/, ""))]); return [...new Set(figures(claim).filter(([, n]) => ![...has].some((h) => h === n || (n.length > 2 && h.length > 2 && (h.startsWith(n) || n.startsWith(h))))).map(([f]) => f))]; };
+const LARGE = "(?:\\s?(?:k|m|bn|thousand|million|billion|hundred|천|만|억|万|千|亿)(?![a-z]))?";
+const figures = (t) => [...t.normalize("NFKC").matchAll(new RegExp(`\\d+(?:[.,]\\d+| \\d{3}(?!\\d))*${LARGE}`, "gi"))].map(([all]) => { const f = all.match(/^[\d., ]*\d/)[0], n = f.replace(/\D/g, "").replace(/^0+(?=.)/, ""); return { all, n: f.includes(".") ? n.replace(/0+$/, "") : n, large: all.length > f.length }; });
+function notShown(claim, rec) {
+  const has = [...figures(rec), ...[...rec.toLowerCase().matchAll(/[a-z]+/g)].filter((m) => NUMBERS[m[0]]).map((m) => ({ n: String(NUMBERS[m[0]]) }))], bareOf = (n) => n.replace(/0+$/, "");
+  // The same digits; or the same but for zeros where one side writes "k" or "million"; or rounded in the fourth place.
+  const same = (x, y) => x.n === y.n || ((x.large || y.large) && bareOf(x.n) === bareOf(y.n)) || (x.n.length > 3 && x.n.length === y.n.length && x.n.slice(0, 3) === y.n.slice(0, 3));
+  return [...new Set(figures(claim).filter((x) => !has.some((y) => same(x, y))).map((x) => x.all.trim()))];
+}
 // Words that point to a line which isn't there where the claim is read by itself.
 const LEANS = /^(That|These|Those|Such|It|They|He|She) |\b(see|described|named|mentioned|result|said) (above|below)\b|^(이것|그것|이런|그런|이는|위의|앞의)\s/;
 
@@ -568,8 +581,8 @@ const headings = (file) => new Set([...read(file).matchAll(/^#+ +(.+?)\s*$/gm)].
 // Of many headings, the first of each area.
 const areasOf = (heads) => heads.filter(([l], i) => !l.startsWith("## ") || !heads[i - 1]?.[0].startsWith("## ") || heads[i - 1][0].split("/")[1] !== l.split("/")[1]).map(([l, n]) => [l.startsWith("## ") ? `## ${l.split("/")[1]}/` : l, n]);
 
-// The areas that index.md marks as of another field: "(wider field)", "(another field)".
-const fieldsOf = (folder) => { const f = path.join(folder, "index.md"); return new Map(fs.existsSync(f) ? [...read(f).matchAll(/\]\(pages\/([^/)]+)\/[^)]*\)\s*\(([^)]*\bfield)\)/g)].map((m) => [m[1], m[2]]) : []); };
+// The areas that the index marks as of another field: "(wider field)", "(another field)".
+const fieldsOf = (folder) => new Map(["index.md", "pages/index.md"].map((f) => path.join(folder, f)).filter((f) => fs.existsSync(f)).flatMap((f) => [...read(f).matchAll(/\]\((?:pages\/)?([^/)]+)\/[^)]*\)\s*\(([^)]*\bfield)\)/g)]).map((m) => [m[1], m[2]]));
 const pageFiles = (folder) => files(path.join(folder, "pages")).filter((f) => path.basename(f) !== "index.md");
 
 function briefs(folder) {
@@ -618,7 +631,7 @@ async function compact(folder) {
     fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text);
   }
   const me = fileURLToPath(import.meta.url), copy = path.join(folder, "research.mjs");
-  if (want.size && path.resolve(me) !== path.resolve(copy)) fs.copyFileSync(me, copy);
+  if (want.size && path.resolve(me) !== path.resolve(copy)) { if (!fs.existsSync(copy) || read(copy).startsWith(read(me).slice(0, 60))) fs.copyFileSync(me, copy); else console.log("left alone, not this program: research.mjs"); }
   const out = `${want.size} files in brief/${gone ? `, ${gone} old ones removed` : ""}: ${full} characters of pages in ${want.has(all) ? want.get(all).length : 0}`;
   if (!fs.existsSync(vectorFiles(folder)[1])) return out;
   try { return `${out}\n${await embed(folder)}`; } catch (e) { return `${out}\nfind goes by the older vectors for now: ${e.message}`; }
@@ -626,10 +639,11 @@ async function compact(folder) {
 
 // ---------- find: what the base has on one spot of a piece of work ----------
 
-const GIVEN = 4, BY_WORDS = 6, CANDIDATES = 100, SIZE = 768, CUT = 400;
+// Below LEAST the model's choice was no longer of use in the trial.
+const LEAST = 0.005, GIVEN = 4, LEAST_GIVEN = 2, NEW = 2, MAX_SHOWN = 24_000, BY_WORDS = 6, CANDIDATES = 100, SIZE = 768, CUT = 400;
 const useFile = (folder) => path.join(folder, "use.tsv"), flat = (s) => s.replace(/\s+/g, " ").trim();
 // One line a spot: day, work, spot, what was given ("-" when nothing there spoke of it).
-const usage = (folder) => (fs.existsSync(useFile(folder)) ? read(useFile(folder)).split("\n").filter(Boolean).map((l) => l.split("\t")).map(([day, work = "", spot = "", ids = ""]) => ({ day, work, spot, ids: ids.split(" ").filter((i) => i && i !== "-"), none: ids === "-" })) : []);
+const usage = (folder) => (fs.statSync(useFile(folder), { throwIfNoEntry: false })?.isFile() ? read(useFile(folder)).split("\n").filter(Boolean).map((l) => l.split("\t")).map(([day, work = "", spot = "", ids = ""]) => ({ day, work, spot, ids: ids.split(" ").filter((i) => i && i !== "-"), none: ids === "-" })) : []);
 // The last word on a spot counts: asked again after a round, it may be there now.
 const missing = (folder) => [...new Map(usage(folder).map((r) => [bare(r.spot), r])).values()].filter((r) => r.none);
 
@@ -651,15 +665,17 @@ const forVector = (k) => `title: none | text: ${k.text}\n${k.rec.replace(SOURCE,
 function vectors(folder) {
   const [bin, txt] = vectorFiles(folder);
   if (!fs.existsSync(bin) || !fs.existsSync(txt)) return new Map();
-  const all = fs.readFileSync(bin);
-  return new Map(read(txt).split("\n").filter(Boolean).map((h, i) => [h, new Int8Array(all.buffer, all.byteOffset + i * SIZE, SIZE)]).filter(([, v]) => v.length === SIZE));
+  const all = fs.readFileSync(bin), names = read(txt).split("\n").filter(Boolean);
+  if (all.length !== names.length * SIZE) return new Map(); // cut short: embed makes them anew
+  return new Map(names.map((h, i) => [h, new Int8Array(all.buffer, all.byteOffset + i * SIZE, SIZE)]));
 }
 
 // Google, over curl like everything else here. The key goes in by the standard input, where no list of programs shows it.
 async function google(what, body) {
   const key = process.env.GEMINI_API_KEY, dir = fs.mkdtempSync(path.join(os.tmpdir(), "research-")), f = path.join(dir, "ask.json");
-  if (!key) throw new Error("no GEMINI_API_KEY in the environment");
-  const base = process.env.RESEARCH_GOOGLE_URL ?? "https://generativelanguage.googleapis.com/v1beta";
+  if (!key || process.env.RESEARCH_GOOGLE !== "yes") throw new Error("asking by meaning goes through Google, with GEMINI_API_KEY and RESEARCH_GOOGLE=yes in the environment, once the user has agreed to what is sent");
+  // The tests' own server, and nothing further away: the key goes along.
+  const near = process.env.RESEARCH_GOOGLE_URL, base = near && /^http:\/\/127\.0\.0\.1:\d+$/.test(near) ? near : "https://generativelanguage.googleapis.com/v1beta";
   fs.writeFileSync(f, JSON.stringify(body));
   try {
     for (let t = 1; ; t++) {
@@ -700,18 +716,20 @@ async function embed(folder) {
   return `find goes by meaning: ${keep.length} claims, ${fresh.length} of them sent to Google now (${fresh.reduce((n, [, t]) => n + t.length, 0)} characters)`;
 }
 
-const ASK = "Which passage would serve a reviewer best as grounds for a remark on this very spot of the work: speaks of the same situation, or the reason behind it, and says what happened or what to do?";
+const ASK = "Which passage would serve best whoever is working on this very spot, whether judging it or deciding what to do there: speaks of the same situation, or the reason behind it, and says what happened or what to do?";
 const NONE = "None of these: no passage speaks of this spot's situation or of the reason behind it.";
 async function byMeaning(folder, all, spots) {
   const have = vectors(folder), name = (t) => createHash("sha256").update(t).digest("hex").slice(0, 16), of = all.map((k) => have.get(name(forVector(k))));
-  const asked = await toVectors(spots.map((s) => `task: search result | query: ${s}`));
+  const worded = byWords(folder, all, spots), asked = await toVectors(spots.map((s) => `task: search result | query: ${s}`));
   return Promise.all(spots.map(async (spot, n) => {
-    const near = all.map((k, i) => [i, of[i] ? cosine(asked[n], of[i]) : 1]).sort((a, b) => b[1] - a[1]).slice(0, CANDIDATES);
+    const near = all.map((k, i) => [i, of[i] ? cosine(asked[n], of[i]) : -1]).filter(([, c]) => c >= 0).sort((a, b) => b[1] - a[1]).slice(0, CANDIDATES);
+    // What has no vector (brought in while working, or written since) comes beside them, the nearest by its words.
+    near.push(...worded[n].order.filter((i) => !of[i]).slice(0, 20).map((i) => [i, 0]));
     // In the order they came, which the model leans on when two serve alike; "none" last.
     const criteria = Object.fromEntries([...near.map(([i], k) => [`p${String(k).padStart(3, "0")}`, all[i].text.slice(0, CUT)]), ["pnone", NONE]]);
     const { probabilities: p } = (await google("decisions", { model: "gemini-decision-2", input: `spot: ${spot}`, questions: { r: { type: "choice", instructions: ASK, criteria } } })).answers.r;
     const none = p.pnone ?? 0;
-    return { none: none > 0.5, order: near.map(([i], k) => [i, p[`p${String(k).padStart(3, "0")}`] ?? 0]).sort((a, b) => b[1] - a[1]).map(([i]) => i) };
+    return { none: none > 0.5, order: near.map(([i], k) => [i, p[`p${String(k).padStart(3, "0")}`] ?? 0]).sort((a, b) => b[1] - a[1]).filter(([, p], k) => !k || p >= LEAST).map(([i]) => i) };
   }));
 }
 
@@ -733,35 +751,54 @@ function byWords(folder, all, spots) {
   });
 }
 
+const speaker = (l) => bare(l.split(/\s+·\s+/)[1] ?? "").slice(0, 12);
 // Who says it, in what words: as much as a remark needs, the rest is on the page.
-const saidBy = (rec) => (/^put together from/i.test(rec) ? "    (nobody's words: put together here from several claims)" : rec.split("\n").slice(0, 2).map((l) => {
+const saidBy = (rec) => (/^put together from/i.test(rec) ? "    (nobody's words: put together here from several claims)" : rec.split("\n").filter((l, n, a) => !n || (n === 1 && speaker(l) !== speaker(a[0]))).map((l, n) => {
   const [quote, ...rest] = l.split(/\s+·\s+/), who = rest.filter((r) => !/^(sources|finds)\//.test(r)).join(" · ");
-  return `    ${quote.length > 220 ? `${quote.slice(0, 220)}…"` : quote}${who ? ` · ${who.slice(0, 160)}` : ""}`;
+  return `    ${n ? "also" : quote.length > 220 ? `${quote.slice(0, 220)}…"` : quote}${who ? ` · ${who.slice(0, 160)}` : ""}`;
 }).join("\n"));
 
 async function find(folder, args) {
   const at = args.indexOf("--for"), work = at >= 0 ? flat(args[at + 1] ?? "") : "", rest = args.filter((a, i) => at < 0 || (i !== at && i !== at + 1));
-  const again = rest[0] === "--missing", spots = again ? missing(folder).map((r) => r.spot) : rest.map(flat).filter(Boolean);
-  if (!spots.length) { if (again) return "Nothing is missing."; throw new Error("name at least one spot of the work, in a sentence"); }
-  const all = known(folder);
+  // The answer is worth more than the note of it: a base nobody may write to still answers.
+  const write = (rows) => { try { fs.appendFileSync(useFile(folder), rows.map((r) => `${r.join("\t")}\n`).join("")); return true; } catch { return false; } };
+  if (rest[0] === "--none") { const spots = rest.slice(1).map(flat).filter(Boolean); if (!spots.length) throw new Error("name the spot for which nothing fitted"); return write(spots.map((s) => [today(), work, s, "-"])) ? `noted as missing: ${spots.length}` : "could not be noted: the base can't be written to"; }
+  const again = rest[0] === "--missing", asked = again ? missing(folder) : rest.map(flat).filter(Boolean).map((spot) => ({ spot, work }));
+  if (!asked.length) { if (again) return "Nothing is missing."; throw new Error("name at least one spot of the work, in a sentence"); }
+  const all = known(folder), spots = asked.map((r) => r.spot);
   if (!all.length) throw new Error("no claims in pages/ yet");
-  let how, found;
-  if (fs.existsSync(vectorFiles(folder)[1])) try { found = await byMeaning(folder, all, spots); } catch (e) { how = `By shared words only, since ${e.message}`; }
-  else how = "By shared words only";
-  if (!found) found = byWords(folder, all, spots);
-  const before = new Set(work ? usage(folder).filter((r) => r.work === work).flatMap((r) => r.ids) : []), out = how ? [`${how}: most of these will not fit. Take only what speaks of the very spot; brief/all.md has every claim.`] : [], log = [];
-  spots.forEach((spot, n) => {
-    const { none, order } = found[n], give = [], old = [];
-    if (!none) for (const i of order) { if (give.length >= (how ? BY_WORDS : GIVEN)) break; (before.has(all[i].id) ? old : give).push(i); }
-    out.push(`\n## ${spot}`);
-    if (none) out.push("Nothing in the base speaks of this. Say it as your own view, or look elsewhere and leave what you find with `note`.");
-    for (const i of give) { const k = all[i]; out.push(`- ${k.text}${k.field ? ` (${k.field})` : ""}${k.shelf ? " (found while working; nobody has checked it)" : ""}\n${saidBy(k.rec)}\n    ${k.page}`); }
-    for (const i of old.slice(0, 2)) out.push(`- (given before for this work) ${all[i].text.slice(0, 120)}`);
-    for (const i of give) before.add(all[i].id);
-    // By words alone nobody knows whether it fits, so only what was not there at all is noted as missing.
-    log.push([today(), work, spot, none ? "-" : give.map((i) => all[i].id).join(" ")].join("\t"));
-  });
-  fs.appendFileSync(useFile(folder), `${log.join("\n")}\n`);
+  let how = "By shared words only", found;
+  if (fs.existsSync(vectorFiles(folder)[1])) try { found = await byMeaning(folder, all, spots); how = ""; } catch (e) { how += ` (${e.message})`; }
+  found ??= byWords(folder, all, spots);
+  const before = new Set(work ? usage(folder).filter((r) => r.work === work).flatMap((r) => r.ids) : []);
+  // Past what a tool shows at once, whoever asked sees only the beginning and asks again: fewer claims a spot, then fewer spots.
+  const list = (each) => {
+    const out = how ? [`${how}: most of these will not fit. Take only what speaks of the very spot. Where none does, look into brief/all.md, and if it has nothing either, note it: find <folder>${work ? ` --for "${work}"` : ""} --none "<spot>"`] : [], here = new Set(), log = [];
+    let size = 0;
+    for (const [n, spot] of spots.entries()) {
+      const { none, order } = found[n], best = none ? [] : order.slice(0, each);
+      // The best stay the best however often they were given; when they were, the next ones come along too.
+      const old = best.filter((i) => before.has(all[i].id)).length, more = none ? [] : order.slice(best.length).filter((i) => !before.has(all[i].id)).slice(0, Math.min(old, NEW)), part = [`\n## ${spot}`];
+      if (none) part.push("Nothing in the base speaks of this. Say it as your own view, or look elsewhere and leave what you find with `note`.");
+      for (const i of [...best, ...more]) {
+        const k = all[i];
+        if (here.has(i)) { part.push(`- (above) ${k.text.slice(0, 90)}…`); continue; }
+        here.add(i);
+        part.push(`- ${k.text}${k.field ? ` (${k.field})` : ""}${k.shelf ? " (found while working; nobody has checked it)" : ""}${before.has(k.id) ? " (given before for this work)" : ""}\n${saidBy(k.rec)}\n    ${k.page}`);
+      }
+      size += part.join("\n").length;
+      if (size > MAX_SHOWN && each > LEAST_GIVEN) return null;
+      if (size > MAX_SHOWN && n) { out.push(`\nNot shown, too much for once; ask again for these: ${spots.slice(n).map((s) => `"${s}"`).join(" ")}`); break; }
+      out.push(...part);
+      // By words nobody knows whether it fits, so what was missing stays so until it is asked by meaning.
+      if (!again || !how) log.push([today(), asked[n].work, spot, none ? "-" : [...best, ...more].map((i) => all[i].id).join(" ")]);
+    }
+    return { out, log };
+  };
+  let each = how ? BY_WORDS : GIVEN, shown;
+  while (!(shown = list(each))) each--;
+  const { out, log } = shown;
+  if (log.length) write(log);
   return out.join("\n").trim();
 }
 
@@ -784,6 +821,7 @@ function exportTo(folder, to) {
   if (!fs.existsSync(path.join(folder, "map.md"))) throw new Error(`no map.md in ${folder}`);
   if (path.resolve(folder) === path.resolve(to)) throw new Error("the two folders are one");
   if (fs.existsSync(have) && title(have) !== title(path.join(folder, "map.md"))) throw new Error(`${have} is the map of something else (${title(have)}): name another folder`);
+  if (!fs.existsSync(have) && fs.existsSync(path.join(to, "answer.md"))) throw new Error(`${to} has an answer.md of something else: name another folder`);
   const from = ["map.md", "answer.md"].map((n) => path.join(folder, n)).concat(files(path.join(folder, "calc"), () => true)).filter((f) => fs.existsSync(f));
   const address = (s) => { const f = path.join(folder, ...s.split("/")); return fs.existsSync(f) ? `${read(f).match(/^address: (.*)$/m)?.[1] ?? s} (read ${savedOn(f) || "on a day not noted"})` : s; };
   const inside = (f, l) => { try { return slash(path.relative(folder, path.resolve(path.dirname(f), decodeURIComponent(l.split("#")[0])))); } catch { return l; } };
@@ -796,11 +834,12 @@ function exportTo(folder, to) {
   const mine = (t) => {
     const at = t.search(LABEL);
     if (at < 0) return t;
-    const rest = t.slice(at), next = [/^[*_]*Settled\b.*:/m, /^\|.*\|[ \t]*\n\|[\s:|-]+\|/m, /^## (?:Not yet nameable|Out of scope|Way of searching|Leads)/m].map((r) => rest.search(r)).find((n) => n > 0);
+    // They may have written "Settled:" themselves: the last one before the table is the map's.
+    const rest = t.slice(at), table = rest.search(/^\|.*\|[ \t]*\n\|[\s:|-]+\|/m), settled = [...rest.slice(0, table < 0 ? undefined : table).matchAll(/^[*_]*Settled\b.*:/gm)].at(-1)?.index ?? -1, next = [settled, /^\|.*\|[ \t]*\n\|[\s:|-]+\|/m, /^## (?:Not yet nameable|Out of scope|Way of searching|Leads)/m].map((r) => (typeof r === "number" ? r : rest.search(r))).find((n) => n > 0);
     return t.slice(0, at) + (next === undefined ? "" : rest.slice(next));
   };
   fs.mkdirSync(to, { recursive: true });
-  const map = read(from[0]), { open } = openLeads(folder, files(path.join(folder, "finds")), map), kept = [], notes = [];
+  const map = read(from[0]), { open } = openLeads(folder, files(path.join(folder, "finds")), mine(map)), kept = [], notes = [];
   for (const f of from) {
     const r = path.relative(folder, f);
     fs.mkdirSync(path.dirname(path.join(to, r)), { recursive: true });
