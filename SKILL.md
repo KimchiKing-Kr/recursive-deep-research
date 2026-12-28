@@ -38,8 +38,14 @@ There is no fixed number of rounds and no fixed order. You judge.
 
 **Folder.** A base: where the repository already keeps such knowledge, else `knowledge/<topic>/`. An answer: a folder in the system's temporary directory. Search the folders of earlier runs first; when a map of this subject exists, go on from it.
 
+**A place of its own.** The rounds fill the lead's context and go on for hours. So in a session that has other work, or for a base, the leading is done elsewhere, and only the outcome comes back:
+- a new session or thread for it, where the tool you run in can open one or the user can;
+- or one agent, told to read this file and lead, where agents can start agents of their own (Claude Code lets them, three layers deep, unless that is turned off; an agent without the tool to start others can't lead).
+
+Whoever leads knows nothing of this conversation: it gets the user's own words, whole, what it is for, the folder, and what was decided. Start it fresh rather than as a copy of this conversation, which would carry everything along. Where neither can be had, or for a round or two in a session with nothing else to do, lead here. Either way what matters is in the files, not in your memory: after a compaction, or on coming back, read `map.md` before anything else.
+
 ## You are the lead
-You keep the goal, the map and the criteria, and choose what to dig. That takes a session that can start agents; an agent itself usually can't. You don't search: hand it out, many at once, and read the replies and the first line of each find, going down to a quote or a source only when a choice hangs on it.
+You keep the goal, the map and the criteria, and choose what to dig. You don't search: hand it out, many at once, and read the replies and the first line of each find, going down to a quote or a source only when a choice hangs on it.
 
 | Agent | Does |
 |---|---|
