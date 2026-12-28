@@ -10,7 +10,7 @@ allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/scripts/research.mjs" *) PowerShel
 
 At the start nobody here knows the field, so nobody knows what to look for in it either. A first look brings its words, its people and its quarrels; those show what to look for next; and what comes back shows how to look better. Go round often enough and there is a base that knows more than whoever asked.
 
-What it is after is **what nobody would have asked for**. A search answers its question, so it fails when the question was wrong and can't even begin when nobody knew there was something to ask. Here the finds choose the way, and the way leads out of the subject: begun on one narrow kind of work, a base ends up with what holds for all such work, and with crafts nobody would have connected with it. Some of these ways lead nowhere; that is what the others cost.
+What it is after is **what nobody would have asked for**. A search answers its question, so it fails when the question was wrong and can't even begin when nobody knew there was something to ask. Here the finds choose the way, and the way leads out of the subject: begun on one narrow kind of work, a base ends up with what holds for all such work, and with crafts nobody would have connected with it. Some of these ways lead nowhere.
 
 **The base is the point**, and what it is for is work: an AI that later reviews, plans, makes or mends something in that field sees what a practitioner would see, unasked, and can name the grounds for each thing it says. An AI told only to review a piece of work seldom thinks to look up the craft of it; the base makes that happen. A question somebody can already put into words, an ordinary search answers about as well at a small part of the price.
 
@@ -20,7 +20,7 @@ What it is after is **what nobody would have asked for**. A search answers its q
 
 Which of the two it is follows from what will happen to it. Someone or something will keep consulting it, or a subject was named and no question: a base. One question, one decision, a way out: an answer. In a field that changes by the month a base does harm, since whoever consults it gets the old answer and doesn't notice; answer there, and keep the map. Which areas there are, who knows first and which words find it age slowly.
 
-Where the options are known, or one fact is missing, ordinary research is enough. When an ordinary look showed that the question itself was wrong, or an area nobody had named, start this yourself with one round, and tell the user in one line what it is for, where it will stop and what it costs (an answer of four rounds has taken about an hour, 26 finders and 6 million tokens; a base of three rounds, with a thousand claims, some two hours and 17 million). Before a base is begun, say so and hear that they want it. When the user names it, or says they don't know what to ask, just start. A project that has its own map, format or method for this keeps it: take from here only what it lacks.
+Where the options are known, or one fact is missing, ordinary research is enough. When an ordinary look showed that the question itself was wrong, or an area nobody had named, start this yourself with one round, and tell the user in one line what it is for, where it will stop and what it costs (an answer of four rounds took an hour and 6 million tokens; a base of three rounds and a thousand claims, two hours and 17 million). Before a base is begun, say so and hear that they want it. When the user names it, or says they don't know what to ask, just start. A project that has its own map, format or method for this keeps it: take from here only what it lacks.
 
 ## What must hold
 1. **Start without knowing what is not known.** What the user said is the starter, not the scope: "it turns out this is needed too" is what a round is for. What they say about the subject is a lead to check, not a source.
@@ -44,7 +44,7 @@ There is no fixed number of rounds and no fixed order. You judge.
 - a new session or thread for it, where the tool you run in can open one or the user can;
 - or one agent, told to read this file and lead, where agents can start agents of their own (Claude Code lets them, three layers deep, unless that is turned off; an agent without the tool to start others can't lead).
 
-Whoever leads knows nothing of this conversation: it gets the user's own words, whole, what it is for, the folder, and what was decided. Start it fresh rather than as a copy of this conversation, which would carry everything along. Where neither can be had, or for a round or two in a session with nothing else to do, lead here. Either way what matters is in the files, not in your memory: after a compaction, or on coming back, read `map.md` before anything else.
+Whoever leads knows nothing of this conversation: it gets the user's own words, whole, what it is for, the folder, and what was decided. Start it fresh, not as a copy of this conversation. Where neither can be had, or for a round or two in a session with nothing else to do, lead here. What matters is in the files: after a compaction, or on coming back, read `map.md` before anything else.
 
 ## You are the lead
 You keep the goal, the map and the criteria, and choose what to dig. You don't search: hand it out, many at once, and read the replies and the first line of each find, going down to a quote or a source only when a choice hangs on it.
@@ -87,13 +87,13 @@ Write the map before finders go out and after they come back. Whoever resumes ru
 - **Try what you put together yourself.** A rule or a number made by joining several finds stands in no source, so neither the check nor the checker can see that it is wrong. Work it through on a case or on made-up numbers first (keep that in `calc/`), and say that it is yours.
 - **Criticise and step back**, then choose the next. When a premise fell, look again at every answer and page that rested on it.
 
-**The way of one find is fixed; what to dig next is free.** A find is a line that begins with its state: `[found]`, then `[checked]` or `[wrong: what the source really says]`, and in a base `[filed <claim>]` or `[cut: why]`. Nobody keeps a separate log of it.
+**The way of one find is fixed; what to dig next is free.** A find is a line that begins with its state: `[found]`, then `[checked]` or `[wrong: what the source really says]`, and in a base `[filed <claim>]` or `[cut: why]`.
 
 Run at the end of each round:
 
     node "${CLAUDE_SKILL_DIR}/scripts/research.mjs" check <folder>
 
-(where that name stands unfilled, it is the folder of this file). It says how much it read, counts finds by state and area, lists the leads nobody followed (`leads` in place of `check` lists them all), and names quotes that are not in their saved source, finds the map doesn't name or that came in after it was written, an answer that rests on what nobody checked, dead links and files grown too long to open. It reports; you decide. Where Node is missing, say so to the user before the first round: then no source is saved and no quote is checked.
+(where that name stands unfilled, it is the folder of this file). It lists the leads nobody followed (`leads` in place of `check`: all of them) and names what is wrong, from quotes that are not in their source to claims without a record. It reports; you decide. Where Node is missing, say so to the user before the first round: then no source is saved and no quote is checked.
 
 ## What comes of it
 **A base:** checked finds become pages, a sheet for each kind of work, and a short version of it all: `base.md` says how, and what whoever works from it does. The first sheet is made after the first round and tried on a real piece of work; what it lacks there steers the next. A question that came with the subject gets its answer in the reply as soon as the first pages carry one; a base is never handed over in its place.
@@ -110,7 +110,7 @@ One round leads to the next without asking the user. They can stop it at any tim
 
 **A base** doesn't end, it rests: when each occasion on which work is judged or made has its sheet, tried; when a fresh session told only to do such work, on a real piece, came upon the base by itself, used it, and what it said was the better for it; and when at least one round has followed leads out of the subject. The list of leads is what the next round chooses from, not something to empty. Then say what it knows, what it doesn't, and what the next rounds would bring. It resumes from the map, first of all with what work didn't find in it.
 
-**"Keep going"** means until the user says stop, or the limit they named is reached; without a limit, say once what a round costs. Then nothing rests while there are leads, open questions, areas only skimmed or a neighbouring field left; when they run out, look for what is new since the dates on the map. What was blocked isn't tried over and over, and a round that brings nothing anyone could use is a sign to step back, not to send more. Where the tool has a way to run something again and again, use it, so that the work doesn't stand still because a turn ended.
+**"Keep going"** means until the user says stop, or the limit they named is reached; without a limit, say once what a round costs. Then nothing rests while there are leads, open questions, areas only skimmed or a neighbouring field left; when they run out, look for what is new since the dates on the map. A round that brings nothing anyone could use is a sign to step back, not to send more. Where the tool has a way to run something again and again, use it, so that the work doesn't stand still because a turn ended.
 
 ---
 Edited from Matt Pocock's `wayfinder` and `research`, Vinta's `blindspot`, Hermes Agent's `llm-wiki` and rankinbc's `RecursiveResearch` (all MIT, see `LICENSE`), and from its author's own way of working.
