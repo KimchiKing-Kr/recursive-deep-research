@@ -327,7 +327,7 @@ export function check(folder, only) {
   const add = (kind, what) => problems.set(kind, [...(problems.get(kind) ?? []), what]);
   const cache = new Map();
   const source = (s) => {
-    if (!cache.has(s)) { const f = path.join(folder, ...s.split("/")); cache.set(s, fs.existsSync(f) ? body(read(f)) : null); }
+    if (!cache.has(s)) { const f = path.join(folder, ...s.split("/")); cache.set(s, fs.existsSync(f) ? words(body(read(f))) : null); }
     return cache.get(s);
   };
   let quotesRead = 0, pagesRead = 0, unsaved = 0, counted = [];
@@ -337,7 +337,7 @@ export function check(folder, only) {
     if (!bare(quote)) { add("Empty quote", at); return; }
     const texts = [...new Set(sources)].map((s) => { if (source(s) === null) add("Source file missing", `${at}: ${s}`); return source(s); }).filter((t) => t !== null);
     // One sentence over several lines, or a sentence a line.
-    const missing = !texts.length || texts.some((t) => quoteIn(quote, t)) ? [] : quote.split("\n").filter((l) => !texts.some((t) => quoteIn(l, t)));
+    const missing = !texts.length || texts.some((t) => standsIn(quote, t)) ? [] : quote.split("\n").filter((l) => !texts.some((t) => standsIn(l, t)));
     if (missing.length) add("Quote not found in its source", `${at}: "${missing[0].slice(0, 90)}"`);
   };
 
@@ -453,7 +453,9 @@ export function check(folder, only) {
     if (used.size) counted = [...new Set([...agreed, ...used.keys()])].map((u) => `${u} ${used.get(u) ?? 0}`);
     if (pages.some((p) => !isIndex(p))) {
       const want = briefs(folder), have = files(path.join(folder, "brief"));
-      for (const x of all) if (x.state === "checked") add("Checked find that is in no page yet", x.at);
+      // What lies ready as an example is used when a sheet was tried on it.
+      const tried = new Set(criteria.flatMap((f) => links(f).map(([l]) => rel(l))));
+      for (const x of all) if (x.state === "checked" && !tried.has(x.at.replace(/:\d+$/, ""))) add("Checked find that is in no page yet", x.at);
       for (const [f, t] of want) if (path.basename(f) !== "all.md" && t.split("\n").length > MAX_LINES + 5) add("Too long to open whole", `${rel(f)}: ${t.split("\n").length} lines; split that use, or the area`);
       if (have.length !== want.size || have.some((f) => want.get(f) !== read(f))) add("brief/ is behind pages/", "run compact");
     }

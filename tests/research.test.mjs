@@ -115,6 +115,9 @@ test("an answer rests on checked finds, and no checked find is left out of the p
   const p = check(folder(f)).problems;
   assert.deepEqual(p.get("Answer rests on what nobody checked"), ["sources/a.example/y-2.txt: finds/opening/q.md:13", "sources/b/z.txt: in no find"]);
   assert.deepEqual(p.get("Checked find that is in no page yet"), ["finds/_sweep/s.md:2"]);
+  // An example a criteria sheet was tried on is in use there.
+  f["criteria/openings.md"] = `${f["criteria/openings.md"] ?? "# Openings\n"}\n## Tried on\n- [s](../finds/_sweep/s.md): told.\n`;
+  assert.equal(check(folder(f)).problems.get("Checked find that is in no page yet"), undefined);
 });
 
 test("finds the map does not name are reported, sweeps by file, and what came in after it", () => {
