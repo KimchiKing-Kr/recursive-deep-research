@@ -20,7 +20,9 @@ Beside them:
 Folders are named by subject, never by round or batch. `sources/` holds whole pages of others and grows by tens of megabytes a round. Keep it in a private repository or, where that is too heavy for it, in storage that lasts, and say in `map.md` where; never where it can be lost, since a claim whose source is gone can't be used. The finds go in git (a public repository shows everyone what was asked and why: ask first), and with them `finds/addresses.txt`, in which the program notes the address of every page it saved.
 
 ## Where to begin
-Ask a fresh agent, without search, a few things the base is for, and have it say for each what it was guessing at. A strong model knows much of any field in general; where it guesses, is vague or is wrong, the base is needed first. This orders the work; it doesn't decide what goes in.
+Have a few real cases the base is for answered twice by fresh agents of a strong model, once without anything and once with an ordinary search, and look at both. A strong model knows much of any field in general: in both trials so far it had half of what a finished base says, and an ordinary search did as well on questions somebody could ask. So tell the user before building what those answers were worth and where they fell short. A base earns its cost by what is written nowhere in one place: how one house, one device, one trade really does it; the user's own material; what nobody would have asked; and where whoever consults it can't search. If none of that is wanted, an answer is enough.
+
+What those answers got wrong, guessed at or left vague is dug first. What they said that the finds then don't have is a lead like any other, to be checked.
 
 **Occasions.** Before the first refiner goes out, write down in `index.md` what people will come to the base with, in one short list: what is made, judged, mended or decided in this field, and the troubles people have, named as they would name them. The first finds tell. Mostly ten to twenty are enough. The claims are tagged from this list and the criteria are drawn by it, so that what several refiners write comes together; a new one is added when a claim that matters fits none.
 
@@ -52,10 +54,16 @@ One subject, up to about 200 lines.
 
 One find is mostly one claim; what only explains or qualifies it goes in its record. When several say the same, it stays one claim, and each who says it on their own gets a line in its record, the same person always under the same name, without a comma in it (the one who was asked, not the paper that printed it), and those without a name told apart ("an owner in Leeds"); whoever only repeats another gets none. Advice that points the other way is a claim of its own, linked, however few say it.
 
+A rule that a trade passes on about a thing somebody makes (a device, a platform, a contract form) is held against what its maker says before it becomes a claim: in one trial the trade's guides agreed on a way of wiring that makers of the part warn against, and answers built on the base repeated it.
+
 What changes soon (a price, a rule, a version) isn't written as a claim to trust: the page says where to look it up, and the record has what it was on which day.
 
 ## Refining
-After a round's finds are checked, one `recursive-deep-research:refiner` an area, told which finds of `finds/_sweep/`, and which that another refiner left for this area, belong there. It alone writes that area's pages. Then run `compact`, and `check`: it names every checked find that is in no page yet. An area of more than about 20 pages is two areas: split it on the map, move the pages, keep the claims' numbers. When several refiners worked at once, one more goes over what they share: the same claim in two areas, one word explained twice, a new page that belongs elsewhere, an occasion that several of them missed. What they saw in saved sources that no find has goes to a checker, who adds it as finds.
+After a round's finds are checked, one `recursive-deep-research:refiner` an area, told which finds of `finds/_sweep/`, and which that another refiner left for this area, belong there. It alone writes that area's pages. Then run `compact`, and `check`: it names every checked find that is in no page yet.
+
+**What is news.** Half of a base repeats what a strong model would say anyway, and in the crowd nobody sees the other half. So once an area's pages stand, an agent of the strongest model at hand gets its claims (`brief/<area>/`), says of each whether it would have advised the same, and the refiner puts `#news` beside the uses of those it would not have, or has otherwise: a fact of one place or product, a limit, a number, a case where the usual advice fails. The mark is no use of its own; `compact` gathers the marked in `brief/by-use/news.md`.
+
+An area of more than about 20 pages is two areas: split it on the map, move the pages, keep the claims' numbers. When several refiners worked at once, one more goes over what they share: the same claim in two areas, one word explained twice, a new page that belongs elsewhere, an occasion that several of them missed. What they saw in saved sources that no find has goes to a checker, who adds it as finds.
 
 Thin evidence is no reason to hold a find back: say who said it, about what. In a field that can't be proven (craft, taste) nobody grades trust. What a judgement rests on is checked.
 
@@ -76,7 +84,8 @@ Where the user has an opinion on an example, it outweighs the criteria: they are
 ## Whoever consults it
 They know nothing of this skill, so `index.md` begins:
 
-    <what this base is for>. Have a look at what is here first: the areas and the occasions below (each occasion has its list in `brief/by-use/`). Then go both ways: read down the list (`brief/all.md`, or the occasion that fits) and pick by meaning, and search it for your words and their other names from `terms.md`. Follow the links of a page as far as they help. To judge or make something, open the occasion in `criteria/`. Before you rely on a line, open its page, and its source only to check.
-    Look at the case itself as closely as at the base. An opinion names the claims it rests on and says why they apply here; put several together where the case calls for it, and say so when what you were given is itself the trouble, or when the general advice doesn't fit. Nothing that fits is an answer too: say that the base has nothing on it, look elsewhere, and add the question to `map.md`.
+    <what this base is for>. It holds what was found and checked up to <date>, not all there is to know, and you know much of this yourself. So draft your answer first, from the case itself. Then read `brief/by-use/news.md` from top to bottom: what those who know the field mostly don't have, or have otherwise. Take what bears on the case, leave the rest. Then look up what your draft leaves open or leans on: read down the list of the occasion that fits (`brief/by-use/`), and search `brief/all.md` for your words and their other names from `terms.md`. Let what you find mend the draft and add to it, not take its place.
+    Search the web too, where you can: for what is particular to this case (a named event, product, office or person), for what the base has nothing on, and for whether a rule, a price or a version it gives still holds. The base knows what to look for; it doesn't know today.
+    Where a line contradicts what you know, open its page and see who says it, about what: either may be wrong. A line holds only for what it was said of. To judge or make something, open the occasion in `criteria/`. When the base had nothing, or was wrong, say so and write it in `map.md`.
 
 After the first rounds, a fresh session gets a few real questions, and the base. Where it didn't help, change the pages rather than adding more: a base that grows ahead of its use is sorted for nobody. What it had no answer for is dug next. A list of open questions is not a list to empty.

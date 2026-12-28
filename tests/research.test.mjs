@@ -136,6 +136,17 @@ test("the shortest version says what the claim says, over lines and with its own
   assert.deepEqual(parsePage("- Use #limits when checking #limits [^x-1]").claims.map((c) => [c.text, c.uses]), [["Use #limits when checking", ["limits"]]], "the tag goes, the same word in the sentence stays");
 });
 
+test("news is a mark beside the uses, not a use", () => {
+  const f = base();
+  f["pages/opening/first.md"] = f["pages/opening/first.md"].replace("#limits", "#limits #news");
+  const dir = folder(f), made = run("compact", dir), got = check(dir);
+  assert.match(fs.readFileSync(path.join(dir, "brief/by-use/news.md"), "utf8"), /# news\n\n## pages\/opening\/first\.md\n- /, made);
+  assert.equal(got.problems.get("Use that is not among the occasions of index.md"), undefined);
+  assert.match(got.text, /Claims by use: [^\n]*marked news 1\./);
+  f["pages/opening/first.md"] = f["pages/opening/first.md"].replace("#write-client #limits #news", "#news");
+  assert.equal(check(folder(f)).problems.get("Claim without a use")?.length, 1);
+});
+
 test("an occasion with too many claims is split by area, and what is still too long is named", () => {
   const f = base(), many = (a, n) => `# ${a}\n${Array.from({ length: n }, (_, i) => `- Claim ${a} ${i}. #limits [^${a}-${i + 1}]`).join("\n")}\n`;
   f["pages/big/one.md"] = many("big", 150); f["pages/huge/one.md"] = many("huge", 250);

@@ -26,6 +26,8 @@ import { fileURLToPath } from "node:url";
 
 const MADE = "<!-- made by compact from pages/; change the page, not this -->";
 const MAX_LINES = 200, MAX_ROWS = 50, SHOWN = 10, LEADS_SHOWN = 25, SEVERAL = 3;
+// The tag that is no occasion: what those who know the field mostly don't have, or have otherwise.
+const NEWS = "news";
 const slash = (p) => p.split(path.sep).join("/");
 const read = (f) => fs.readFileSync(f, "utf8").replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
 const today = () => new Date().toISOString().slice(0, 10);
@@ -395,6 +397,7 @@ export function check(folder, only) {
 
     const pages = files(path.join(folder, "pages")), claimAt = new Map(), filed = new Set();
     const isIndex = (f) => path.basename(f) === "index.md", bySource = new Map(), used = new Map(), joined = [];
+    let news = 0;
     for (const x of all) for (const s of new Set(x.sources)) bySource.set(s, [...(bySource.get(s) ?? []), x]);
     const indexes = [path.join(folder, "index.md"), ...pages.filter(isIndex)].filter((f) => fs.existsSync(f));
     const listed = new Set(indexes.flatMap((f) => links(f).map(([l]) => l)));
@@ -409,8 +412,8 @@ export function check(folder, only) {
           if (cutHas(folder, id)) add("Claim number that was cut", `${id}: ${rel(f)}:${c.line}`);
           if (claimAt.has(id)) add("Claim number used twice", `${id}: ${claimAt.get(id)} and ${rel(f)}:${c.line}`); else claimAt.set(id, `${rel(f)}:${c.line}`);
         }
-        if (!c.uses.length) add("Claim without a use", `${rel(f)}:${c.line}`);
-        for (const u of new Set(c.uses)) used.set(u, (used.get(u) ?? 0) + 1);
+        if (!c.uses.some((u) => u !== NEWS)) add("Claim without a use", `${rel(f)}:${c.line}`);
+        for (const u of new Set(c.uses)) if (u !== NEWS) used.set(u, (used.get(u) ?? 0) + 1); else news++;
       }
       for (const x of items) if (!/\[\^/.test(x.text) && !/^\[[^\]]+\]\(/.test(x.text)) add("Claim without its record", `${rel(f)}:${x.line}`);
       for (const [id, r] of records) {
@@ -451,6 +454,7 @@ export function check(folder, only) {
     const agreed = new Set([...(occasions ?? "").matchAll(/^\s*[-*] \[?[`#]*([\p{L}\p{N}][\p{L}\p{N}_-]*)/gmu)].map((m) => m[1]));
     if (occasions != null) for (const [u, n] of used) if (!agreed.has(u)) add("Use that is not among the occasions of index.md", `#${u}: ${n} claims`);
     if (used.size) counted = [...new Set([...agreed, ...used.keys()])].map((u) => `${u} ${used.get(u) ?? 0}`);
+    if (news) counted.push(`marked news ${news}`);
     if (pages.some((p) => !isIndex(p))) {
       const want = briefs(folder), have = files(path.join(folder, "brief"));
       // What lies ready as an example is used when a sheet was tried on it.
