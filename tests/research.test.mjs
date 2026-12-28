@@ -569,7 +569,7 @@ test("what find brings fits into what a tool shows, and a second look at the sam
   const dir = folder({ ...base(), "pages/opening/second.md": claimsOf(...long, ["o-90", "Wire a maglock to fail open."]) }), go = (...a) => run("find", dir, "--for", "p", ...a).stdout;
   const spots = Array.from({ length: 300 }, (_, i) => `paint wall ${i} slowly`), all = go(...spots);
   assert.ok(all.length < 30000, String(all.length));
-  assert.match(all, /Not shown, too much for once; ask again for these: "paint wall/);
+  assert.match(all, /Not shown, too much for once; ask again for the last \d+ spots, from "paint wall/);
   go("the maglock"); assert.match(go("the maglock"), /## the maglock\n- Wire a maglock[^\n]*\(given before for this work\)\n {4}"/);
   fs.rmSync(path.join(dir, "use.tsv")); fs.mkdirSync(path.join(dir, "use.tsv"));
   assert.match(run("find", dir, "the maglock").stdout + run("find", dir, "the maglock").stderr, /Wire a maglock/, "a base that can't be written to still answers");

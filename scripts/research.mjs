@@ -412,7 +412,7 @@ export function check(folder, only) {
       // Words in quotation marks beside a saved source stand in it, or in another one named there.
       for (const l of read(answer).split("\n")) {
         const beside = [...new Set(l.match(SOURCE) ?? [])].map(source).filter((t) => t !== null);
-        if (beside.length) for (const q of quoted) if (l.includes(q) && !beside.some((t) => standsIn(q, t))) add("Answer's quote not found in the source beside it", `"${q.slice(0, 60)}"`);
+        if (beside.length) for (const q of quoted) if (["\"", "“"].some((m) => l.includes(m + q)) && !beside.some((t) => standsIn(q, t))) add("Answer's quote not found in the source beside it", `"${q.slice(0, 60)}"`);
       }
       for (const s of named) {
         const of = all.filter((x) => x.sources.includes(s));
@@ -538,7 +538,7 @@ export function check(folder, only) {
 // Figures by their digits, however they are written: "10,000", "10 000" and "$10k" are one, and "fifteen" is 15.
 const NUMBERS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, hundred: 100, half: 50, third: 33, quarter: 25 };
 const LARGE = "(?:\\s?(?:k|m|bn|thousand|million|billion|hundred|천|만|억|万|千|亿)(?![a-z]))?";
-const figures = (t) => [...t.normalize("NFKC").matchAll(new RegExp(`\\d+(?:[.,]\\d+| \\d{3}(?!\\d))*${LARGE}`, "gi"))].map(([all]) => { const f = all.match(/^[\d., ]*\d/)[0], n = f.replace(/\D/g, "").replace(/^0+(?=.)/, ""); return { all, n: f.includes(".") ? n.replace(/0+$/, "") : n, large: all.length > f.length }; });
+const figures = (t) => [...t.normalize("NFKC").matchAll(new RegExp(`\\d+(?:[.,]\\d+| \\d{3}(?!\\d))*${LARGE}`, "gi"))].map(([all]) => { const f = all.match(/^[\d., ]*\d/)[0], n = (/^\d{1,3}(\.\d{3})+$/.test(f) ? f : f.replace(/(\.\d*?)0+$/, "$1")).replace(/\D/g, "").replace(/^0+(?=.)/, ""); return { all, n, large: all.length > f.length }; });
 function notShown(claim, rec) {
   const has = [...figures(rec), ...[...rec.toLowerCase().matchAll(/[a-z]+/g)].filter((m) => NUMBERS[m[0]]).map((m) => ({ n: String(NUMBERS[m[0]]) }))], bareOf = (n) => n.replace(/0+$/, "");
   // The same digits; or the same but for zeros where one side writes "k" or "million"; or rounded in the fourth place.
@@ -675,7 +675,8 @@ async function google(what, body) {
   const key = process.env.GEMINI_API_KEY, dir = fs.mkdtempSync(path.join(os.tmpdir(), "research-")), f = path.join(dir, "ask.json");
   if (!key || process.env.RESEARCH_GOOGLE !== "yes") throw new Error("asking by meaning goes through Google, with GEMINI_API_KEY and RESEARCH_GOOGLE=yes in the environment, once the user has agreed to what is sent");
   // The tests' own server, and nothing further away: the key goes along.
-  const near = process.env.RESEARCH_GOOGLE_URL, base = near && /^http:\/\/127\.0\.0\.1:\d+$/.test(near) ? near : "https://generativelanguage.googleapis.com/v1beta";
+  const base = process.env.RESEARCH_GOOGLE_URL || "https://generativelanguage.googleapis.com/v1beta";
+  if (process.env.RESEARCH_GOOGLE_URL && !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(base)) throw new Error("RESEARCH_GOOGLE_URL is for a server on this machine only");
   fs.writeFileSync(f, JSON.stringify(body));
   try {
     for (let t = 1; ; t++) {
@@ -751,7 +752,7 @@ function byWords(folder, all, spots) {
   });
 }
 
-const speaker = (l) => bare(l.split(/\s+·\s+/)[1] ?? "").slice(0, 12);
+const speaker = (l) => bare((l.split(/\s+·\s+/)[1] ?? "").split(",")[0]);
 // Who says it, in what words: as much as a remark needs, the rest is on the page.
 const saidBy = (rec) => (/^put together from/i.test(rec) ? "    (nobody's words: put together here from several claims)" : rec.split("\n").filter((l, n, a) => !n || (n === 1 && speaker(l) !== speaker(a[0]))).map((l, n) => {
   const [quote, ...rest] = l.split(/\s+·\s+/), who = rest.filter((r) => !/^(sources|finds)\//.test(r)).join(" · ");
@@ -771,6 +772,7 @@ async function find(folder, args) {
   if (fs.existsSync(vectorFiles(folder)[1])) try { found = await byMeaning(folder, all, spots); how = ""; } catch (e) { how += ` (${e.message})`; }
   found ??= byWords(folder, all, spots);
   const before = new Set(work ? usage(folder).filter((r) => r.work === work).flatMap((r) => r.ids) : []);
+  const gone = new Set(missing(folder).map((r) => bare(r.spot)));
   // Past what a tool shows at once, whoever asked sees only the beginning and asks again: fewer claims a spot, then fewer spots.
   const list = (each) => {
     const out = how ? [`${how}: most of these will not fit. Take only what speaks of the very spot. Where none does, look into brief/all.md, and if it has nothing either, note it: find <folder>${work ? ` --for "${work}"` : ""} --none "<spot>"`] : [], here = new Set(), log = [];
@@ -782,16 +784,16 @@ async function find(folder, args) {
       if (none) part.push("Nothing in the base speaks of this. Say it as your own view, or look elsewhere and leave what you find with `note`.");
       for (const i of [...best, ...more]) {
         const k = all[i];
-        if (here.has(i)) { part.push(`- (above) ${k.text.slice(0, 90)}…`); continue; }
+        if (here.has(i)) { part.push(`- (above) ${k.text.slice(0, 160)}${k.text.length > 160 ? "…" : ""}`); continue; }
         here.add(i);
         part.push(`- ${k.text}${k.field ? ` (${k.field})` : ""}${k.shelf ? " (found while working; nobody has checked it)" : ""}${before.has(k.id) ? " (given before for this work)" : ""}\n${saidBy(k.rec)}\n    ${k.page}`);
       }
       size += part.join("\n").length;
       if (size > MAX_SHOWN && each > LEAST_GIVEN) return null;
-      if (size > MAX_SHOWN && n) { out.push(`\nNot shown, too much for once; ask again for these: ${spots.slice(n).map((s) => `"${s}"`).join(" ")}`); break; }
+      if (size > MAX_SHOWN && n) { out.push(`\nNot shown, too much for once; ask again for the last ${spots.length - n} spots, from "${spot.slice(0, 160)}" on.`); break; }
       out.push(...part);
       // By words nobody knows whether it fits, so what was missing stays so until it is asked by meaning.
-      if (!again || !how) log.push([today(), asked[n].work, spot, none ? "-" : [...best, ...more].map((i) => all[i].id).join(" ")]);
+      if (!how || !gone.has(bare(spot))) log.push([today(), asked[n].work, spot, none ? "-" : [...best, ...more].map((i) => all[i].id).join(" ")]);
     }
     return { out, log };
   };
@@ -834,8 +836,8 @@ function exportTo(folder, to) {
   const mine = (t) => {
     const at = t.search(LABEL);
     if (at < 0) return t;
-    // They may have written "Settled:" themselves: the last one before the table is the map's.
-    const rest = t.slice(at), table = rest.search(/^\|.*\|[ \t]*\n\|[\s:|-]+\|/m), settled = [...rest.slice(0, table < 0 ? undefined : table).matchAll(/^[*_]*Settled\b.*:/gm)].at(-1)?.index ?? -1, next = [settled, /^\|.*\|[ \t]*\n\|[\s:|-]+\|/m, /^## (?:Not yet nameable|Out of scope|Way of searching|Leads)/m].map((r) => (typeof r === "number" ? r : rest.search(r))).find((n) => n > 0);
+    // They may have written "Settled:" or a table themselves: the map's own are the last ones before its headings.
+    const rest = t.slice(at), head = rest.search(/^## (?:Not yet nameable|Out of scope|Way of searching|Leads)/m), table = [...rest.slice(0, head < 0 ? undefined : head).matchAll(/^\|.*\|[ \t]*\n\|[\s:|-]+\|/gm)].at(-1)?.index ?? -1, settled = [...rest.slice(0, table < 0 ? undefined : table).matchAll(/^[*_]*Settled\b.*:/gm)].at(-1)?.index ?? -1, next = [settled, table, head].find((n) => n > 0);
     return t.slice(0, at) + (next === undefined ? "" : rest.slice(next));
   };
   fs.mkdirSync(to, { recursive: true });
