@@ -455,7 +455,7 @@ test("the plugin is whole: manifest, agents, and every file its texts name", () 
   const skill = fs.readFileSync(path.join(PLUGIN, "SKILL.md"), "utf8");
   const agents = fs.readdirSync(path.join(PLUGIN, "agents")).map((f) => f.replace(/\.md$/, ""));
   assert.deepEqual([...skill.matchAll(/`recursive-deep-research:([a-z]+)`/g)].map((m) => m[1]).sort(), agents.sort());
-  for (const f of ["SKILL.md", "base.md", "answer.md", ...agents.map((a) => `agents/${a}.md`)]) {
+  for (const f of ["SKILL.md", "base.md", "answer.md", "map-form.md", ...agents.map((a) => `agents/${a}.md`)]) {
     const text = fs.readFileSync(path.join(PLUGIN, f), "utf8");
     for (const m of text.matchAll(/\$\{CLAUDE_(?:PLUGIN_ROOT|SKILL_DIR)\}\/([\w./-]+)/g)) assert.ok(fs.existsSync(path.join(PLUGIN, m[1])), `${f} names ${m[1]}`);
   }
