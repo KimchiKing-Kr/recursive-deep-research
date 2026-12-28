@@ -7,12 +7,12 @@ It keeps growing, past what any model can read at once. In the `AGENTS.md` or `C
 |---|---|---|
 | Original | `sources/`, `finds/` | nothing taken out, nothing retyped |
 | Refined | `pages/<area>/<subject>.md`, listed in `index.md` | only what is useful, each claim with its full record |
-| Shortest | `brief/` | one line a claim: no dates, sources or numbers. Made by the script, never edited |
+| Shortest | `brief/` | one line a claim, nothing of its record: no dates, no sources, no claim numbers. Made by the script, never edited |
 
 The program that checks (its call is in `SKILL.md`), called with `compact <folder>`, makes the shortest from the refined: every page as `brief/<area>/<subject>.md` (the page's own name, which is the way back), the whole base in one file, `brief/all.md`, and the claims gathered by use, `brief/by-use/<use>.md`. What three people or more say on their own stands first there: common knowledge of the field, which isn't the same as true, or as important.
 
 Beside them:
-- `index.md`: index -> area -> page, a line on each. Over about 50 lines, an area gets its own `pages/<area>/index.md`. Under `## Occasions`, a line each: `- <use>: <who comes, with what>`.
+- `index.md`: index -> area -> page, a line on each. Over about 50 lines, and as soon as several refiners work at once, an area gets its own `pages/<area>/index.md`. Under `## Occasions`, a line each: `- <use>: <who comes, with what>`.
 - `terms.md`: a row a meaning: the word, its other names (other languages too), what it means, where it is used so, the pages that treat it. One word with two meanings gets two rows. Finders take their search words from it, and a consulting AI looks up its own word here first.
 - `criteria/<occasion>.md`: what good work is judged by (below).
 - `cut.md`: what was thrown out, with why.
@@ -25,7 +25,7 @@ Ask a fresh agent, without search, a few things the base is for, and have it say
 **Occasions.** Before the first refiner goes out, write down in `index.md` what people will come to the base with, in one short list: what is made, judged, mended or decided in this field, and the troubles people have, named as they would name them. The first finds tell. Mostly ten to twenty are enough. The claims are tagged from this list and the criteria are drawn by it, so that what several refiners write comes together; a new one is added when a claim that matters fits none.
 
 ## The wider field, apart
-What holds in the whole field the subject is a part of, and what holds only in the subject, are easily taken for each other. The wider field gets areas of its own, `pages/<wider field>-<area>/`, researched the same way. A page `pages/<subject>/how-it-differs.md` says where the two part: there the subject shows what it is.
+What holds in the whole field the subject is a part of, and what holds only in the subject, are easily taken for each other. The wider field gets areas of its own, `pages/<wider field>-<area>/`, researched the same way. A page `pages/<subject>/how-it-differs.md` says where the two part, what holds in both and what nobody has tried here: there the subject shows what it is. Its lines are claims like any others (only claims reach `brief/`); where one puts several together, its record names them, `[^<area>-<n>]: put together from <area>-<n>, <area>-<n>`, instead of quoting anyone.
 
 ## A page
 One subject, up to about 200 lines.
@@ -53,7 +53,7 @@ One find is mostly one claim; what only explains or qualifies it goes in its rec
 What changes soon (a price, a rule, a version) isn't written as a claim to trust: the page says where to look it up, and the record has what it was on which day.
 
 ## Refining
-After a round's finds are checked, one `recursive-deep-research:refiner` an area, told which finds of `finds/_sweep/`, and which that another refiner left for this area, belong there. It alone writes that area's pages. Then run `compact`, and `check`: it names every checked find that is in no page yet. An area of more than about 20 pages is two areas: split it on the map, move the pages, keep the claims' numbers. When several refiners worked at once, one more goes over what they share: the same claim in two areas, one word explained twice, a new page that belongs elsewhere.
+After a round's finds are checked, one `recursive-deep-research:refiner` an area, told which finds of `finds/_sweep/`, and which that another refiner left for this area, belong there. It alone writes that area's pages. Then run `compact`, and `check`: it names every checked find that is in no page yet. An area of more than about 20 pages is two areas: split it on the map, move the pages, keep the claims' numbers. When several refiners worked at once, one more goes over what they share: the same claim in two areas, one word explained twice, a new page that belongs elsewhere, an occasion that several of them missed. What they saw in saved sources that no find has goes to a checker, who adds it as finds.
 
 Thin evidence is no reason to hold a find back: say who said it, about what. In a field that can't be proven (craft, taste) nobody grades trust. What a judgement rests on is checked.
 

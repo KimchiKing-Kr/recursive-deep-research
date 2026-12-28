@@ -423,3 +423,12 @@ test("the plugin is whole: manifest, agents, and every file its texts name", () 
   }
   assert.match(fs.readFileSync(path.join(PLUGIN, "agents/finder.md"), "utf8"), /^model: haiku$/m);
 });
+
+test("a claim put together out of others names them in its record, and stands as long as they do", () => {
+  const f = base(), page = Object.keys(f).find((k) => /^pages\/opening\/first/.test(k)), id = f[page].match(/^\[\^([^\]]+)\]:/m)[1];
+  f[page] = f[page].replace(/^(- .*)$/m, "$1\n- Both together say more. #contract-review [^opening-90]") + `\n[^opening-90]: put together from ${id}, on 2026-12-28\n`;
+  const of = (g) => [...check(folder(g)).problems.keys()].filter((k) => /quote|put together/.test(k));
+  assert.deepEqual(of(f), []);
+  f[page] = f[page].replace(`together from ${id}`, `together from ${id}, opening-77`);
+  assert.deepEqual(of(f), ["Claim put together out of one that is gone"]);
+});

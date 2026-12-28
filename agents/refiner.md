@@ -13,7 +13,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/base.md` for the form of a page, a record, `index.md
 ## An area
 
 1. Read the area's part of `index.md` and its pages. Knowing what is there is the difference between a growing base and a pile of duplicates. Where that is more than you can read, don't skim it: for each find, search `terms.md` for its words' other names, then `pages/` and `brief/` for all of them, and open the pages that turn up.
-2. Take each `[checked]` find in `finds/<area>/`, and those in `finds/_sweep/` that your brief gives you. Read the passage in its saved source before you write the claim. What else the passage says is no claim yet, since nobody has checked it: name it in your reply, for a finder.
+2. Take each `[checked]` find in `finds/<area>/`, and those in `finds/_sweep/` that your brief gives you. Read the passage in its saved source before you write the claim. What else the passage says is no claim yet: name it in your reply with its source, for a checker.
 3. Decide, and write it on the find's line:
    - it says what a claim already says: add its words to that claim's record, `[filed <area>-<n>]`. When they come from somebody who says it on their own, on a line of their own; when from somebody who only passes on what another there said, say so and give them none. Shades of meaning that would be lost make it a claim of its own, linked;
    - it is new: write the claim as someone at work needs it, not as a report of a study, on the page it fits or on a new page when nothing existing fits (say in your reply why), `[filed <area>-<n>]`. Tag it with every occasion of `index.md` it serves, going through the whole list; when one is missing there, use the nearest and name the missing one in your reply;

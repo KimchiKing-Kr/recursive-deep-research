@@ -394,7 +394,7 @@ export function check(folder, only) {
     }
 
     const pages = files(path.join(folder, "pages")), claimAt = new Map(), filed = new Set();
-    const isIndex = (f) => path.basename(f) === "index.md", bySource = new Map(), used = new Map();
+    const isIndex = (f) => path.basename(f) === "index.md", bySource = new Map(), used = new Map(), joined = [];
     for (const x of all) for (const s of new Set(x.sources)) bySource.set(s, [...(bySource.get(s) ?? []), x]);
     const indexes = [path.join(folder, "index.md"), ...pages.filter(isIndex)].filter((f) => fs.existsSync(f));
     const listed = new Set(indexes.flatMap((f) => links(f).map(([l]) => l)));
@@ -417,7 +417,10 @@ export function check(folder, only) {
         if (r.twice) add("Record given twice", `${rel(f)} [^${id}]`);
         if (!claims.some((c) => c.ids.includes(id))) add("Record no claim uses", `${rel(f)} [^${id}]`);
         const quotes = recordQuotes(r.text);
-        if (!quotes.length) add("Record without a quote", `${rel(f)}:${r.line} [^${id}]`);
+        // A claim put together out of others has no words of anybody's; its record names those it rests on.
+        const parts = quotes.length ? [] : [...r.text.matchAll(/(?<![\p{L}\p{N}_/.-])[\p{L}][\p{L}\p{N}_-]*-\d+(?![\p{L}\p{N}_-])/gu)].map((m) => m[0]);
+        if (parts.length) joined.push([`${rel(f)}:${r.line} [^${id}]`, parts]);
+        else if (!quotes.length) add("Record without a quote", `${rel(f)}:${r.line} [^${id}]`);
         for (const q of quotes) if (q.sources.length) {
           testQuote(q.quote, q.sources, `${rel(f)}:${r.line}`);
           const of = q.sources.flatMap((s) => bySource.get(s) ?? []).filter((x) => x.quotes.some((y) => quoteIn(q.quote, y) || quoteIn(y, q.quote)));
@@ -425,6 +428,7 @@ export function check(folder, only) {
         } else add("Record without a saved source", `${rel(f)}:${r.line} [^${id}]`);
       }
     }
+    for (const [at, parts] of joined) for (const id of new Set(parts)) if (!claimAt.has(id)) add("Claim put together out of one that is gone", `${at} ${id}`);
     const criteria = files(path.join(folder, "criteria"));
     for (const f of criteria) {
       // A question an AI judges by rests on claims that stand. Its claims' numbers stand last in it.

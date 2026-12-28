@@ -15,7 +15,7 @@ You search for one recursive-deep-research effort and write one file. Your brief
 
       node "${CLAUDE_PLUGIN_ROOT}/scripts/research.mjs" save <folder> <url> [<url> ...]
 
-  It downloads the pages and prints where the text of each lies. A page saved earlier is looked at again; when the program could get only the older copy, say its date in the find. A web tool hands you a model's summary of a page, not the page, so a sentence taken from there may never have stood on it. Copy quotes from the saved text only (Grep finds the place).
+  It downloads the pages and prints where the text of each lies. A page saved on an earlier day is looked at again; when the program could get only the older copy, say its date in the find. A web tool hands you a model's summary of a page, not the page, so a sentence taken from there may never have stood on it. Copy quotes from the saved text only (Grep finds the place).
 - Save the thing itself, not its landing page: for a paper the full text (on arXiv `/pdf/` or `/html/`, not `/abs/`), for a post the post.
 - A page that cannot be saved: search once for the same text where its author or publisher also put it, then list it under Blocked. A refusal stands: don't fetch it through an archive or a mirror, or under another browser's name. What a search or fetch tool showed you of such a page may still be a find, the one exception to quoting from saved text: its words as the tool gave them, then the page's address in place of `sources/...`, and "not saved".
 - Look at the date of everything. In a field that moves, prefer what was made or measured lately, and say when something was measured on what is no longer used.
