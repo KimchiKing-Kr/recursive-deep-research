@@ -7,7 +7,7 @@
     {
       "name": "recursive-deep-research",
       "source": "./",
-      "description": "Deep research for when you don't know what to ask. Cheap agents search in rounds, every source is saved, every quote is checked against it, and each round improves the next. Ends in a cited answer or a sourced knowledge base.",
+      "description": "Grows a sourced knowledge base on a subject, for when you don't know what to ask. Cheap agents search in rounds, what one round finds decides where the next one goes, and every quote is checked against its saved source. Answers one question the same way.",
       "category": "research",
       "license": "MIT"
     }

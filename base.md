@@ -54,7 +54,7 @@ One subject, up to about 200 lines.
 
 One find is mostly one claim; what only explains or qualifies it goes in its record. When several say the same, it stays one claim, and each who says it on their own gets a line in its record, the same person always under the same name, without a comma in it (the one who was asked, not the paper that printed it), and those without a name told apart ("an owner in Leeds"); whoever only repeats another gets none. Advice that points the other way is a claim of its own, linked, however few say it.
 
-A rule that a trade passes on about a thing somebody makes (a device, a platform, a contract form) is held against what its maker says before it becomes a claim: in one trial the trade's guides agreed on a way of wiring that makers of the part warn against, and answers built on the base repeated it.
+A rule that a trade passes on about a thing somebody makes (a device, a platform, a contract form) is held against what its maker says before it becomes a claim: in one trial a way of wiring that the trade passes on went into the base, though makers of the part warn against it, and answers built on the base repeated it.
 
 What changes soon (a price, a rule, a version) isn't written as a claim to trust: the page says where to look it up, and the record has what it was on which day.
 
