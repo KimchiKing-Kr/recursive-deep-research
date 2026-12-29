@@ -61,7 +61,7 @@ A strong model reviewed six pieces of work it hadn't seen, asking for grounds wi
 | grounds that speak of that very situation (three of the readers) | 40 of 72 | 45 of 72 |
 | tokens for one review | 119,000 to 157,000 | 134,000 to 165,000 |
 
-- **Where the model knows the field, the base gives it grounds; where it knows it less, better points too.** In the second field the review with the base came first in 8 of 12 judgements, the one without in none. The readers called most of the gaps slight.
+- **Where the model knows the field, the base gives it grounds; where it knows it less, the review as a whole was better too.** In the second field the review with the base came first in 8 of 12 judgements, the one without in none. The readers called most of the gaps slight.
 - **The lookup is what makes it cheap.** The same reviewers, before they were allowed to use it, read their way through the base by hand: 2.2 instead of 1.6, and 175,000 to 182,000 tokens.
 - **A question you can put into words is better searched for.** On sixteen such questions an ordinary web search did about as well as a finished base, for a fraction of the price.
 - **Of the first four claims the lookup brings, 96% were of use when it looked by meaning**, 38% when it looked by shared words. In the field of fiction, where much is taste, readers found some 40 to 60% worth citing: the AI has to choose. Looking by meaning needs a Google key (below).

@@ -56,7 +56,7 @@ You keep the goal, the map and the criteria, and choose what to dig. You don't s
 | `recursive-deep-research:refiner` | turns the checked finds of one area into pages, or draws the sheet for one kind of work out of the claims and tries it on examples |
 | `recursive-deep-research:critic` | says whether this is the right goal and way, and what is missing |
 
-A finder has seen neither this skill nor the conversation. Its brief is all it knows (what a round's briefs share can stand once, in `briefs/common.md`):
+A finder has seen neither this skill nor the conversation. Its brief is all it knows, and `briefs/common.md`, for what a round's briefs share:
 
 ```
 Folder: <the effort's folder, absolute>

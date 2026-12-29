@@ -673,11 +673,12 @@ function vectors(folder) {
 
 // Google, over curl like everything else here. The key goes in by the standard input, where no list of programs shows it.
 async function google(what, body) {
-  const key = process.env.GEMINI_API_KEY, dir = fs.mkdtempSync(path.join(os.tmpdir(), "research-")), f = path.join(dir, "ask.json");
+  const key = process.env.GEMINI_API_KEY;
   if (!key || process.env.RESEARCH_GOOGLE !== "yes") throw new Error("asking by meaning goes through Google, with GEMINI_API_KEY and RESEARCH_GOOGLE=yes in the environment, once the user has agreed to what is sent");
   // The tests' own server, and nothing further away: the key goes along.
   const base = process.env.RESEARCH_GOOGLE_URL || "https://generativelanguage.googleapis.com/v1beta";
   if (process.env.RESEARCH_GOOGLE_URL && !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(base)) throw new Error("RESEARCH_GOOGLE_URL is for a server on this machine only");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "research-")), f = path.join(dir, "ask.json");
   fs.writeFileSync(f, JSON.stringify(body));
   try {
     for (let t = 1; ; t++) {
@@ -766,7 +767,7 @@ async function find(folder, given) {
   const at = args.indexOf("--for"), work = at >= 0 ? flat(args[at + 1] ?? "") : "", rest = args.filter((a, i) => at < 0 || (i !== at && i !== at + 1));
   // The answer is worth more than the note of it: a base nobody may write to still answers.
   const write = (rows) => { try { fs.appendFileSync(useFile(folder), rows.map((r) => `${r.join("\t")}\n`).join("")); return true; } catch { return false; } };
-  if (rest[0] === "--none") { const spots = rest.slice(1).map(flat).filter(Boolean); if (!spots.length) throw new Error("name the spot for which nothing fitted"); return write(spots.map((s) => [today(), work, s, "-"])) ? `noted as missing: ${spots.length}` : "could not be noted: the base can't be written to"; }
+  if (rest[0] === "--none") { const spots = rest.slice(1).map(flat).filter(Boolean); if (!spots.length) throw new Error("name the spot for which nothing fitted"); if (quiet) return "not noted: --no-log"; return write(spots.map((s) => [today(), work, s, "-"])) ? `noted as missing: ${spots.length}` : "could not be noted: the base can't be written to"; }
   const again = rest[0] === "--missing", asked = again ? missing(folder) : rest.map(flat).filter(Boolean).map((spot) => ({ spot, work }));
   if (!asked.length) { if (again) return "Nothing is missing."; throw new Error("name at least one spot of the work, in a sentence"); }
   const all = known(folder), spots = asked.map((r) => r.spot);
@@ -778,7 +779,7 @@ async function find(folder, given) {
   const gone = new Set(missing(folder).map((r) => bare(r.spot)));
   // Past what a tool shows at once, whoever asked sees only the beginning and asks again: fewer claims a spot, then fewer spots.
   const list = (each) => {
-    const out = how ? [`${how}: most of these will not fit. Take only what speaks of the very spot. Where none does, look into brief/all.md, and if it has nothing either, note it: find <folder>${work ? ` --for "${work}"` : ""} --none "<spot>"`] : [], here = new Set(), log = [];
+    const out = how ? [`${how}: most of these will not fit. Take only what speaks of the very spot. Where none does, look into brief/all.md${quiet ? "" : `, and if it has nothing either, note it: find <folder>${work ? ` --for "${work}"` : ""} --none "<spot>"`}.`] : [], here = new Set(), log = [];
     let size = 0;
     for (const [n, spot] of spots.entries()) {
       const { none, order } = found[n], best = none ? [] : order.slice(0, each);

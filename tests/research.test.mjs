@@ -504,6 +504,7 @@ test("find without Google goes by shared words, says so, and notes what was not 
   assert.match(go("--for", "plan one", "the maglock again"), /- Wire a maglock[^\n]*\(given before for this work\)\n {4}"/, "marked, and whole all the same");
   assert.match(go("--for", "plan two", "the maglock again"), /## the maglock again\n- Wire a maglock/, "another work starts anew");
   assert.match(go("--for", "plan one", "--no-log", "a maglock, only read"), /## a maglock, only read\n- Wire a maglock/, "asked by one who may only read");
+  assert.match(go("--no-log", "--none", "only read, and none fits"), /^not noted/);
   const log = fs.readFileSync(path.join(dir, "use.tsv"), "utf8").trim().split("\n").map((l) => l.split("\t").slice(1));
   assert.ok(!log.some((l) => /only read/.test(l[1])), "and nothing of it is noted");
   assert.deepEqual([log[0], log[2]], [["plan one", "An electromagnet on the exit", "o-1"], ["plan one", "zebra", "-"]]);
