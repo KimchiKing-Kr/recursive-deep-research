@@ -21,7 +21,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/base.md` for the form of a page, a record, `index.md
    A find still `[found]` is not yours to file; count them in your reply.
 4. When two sources conflict, keep both as claims, each with who says it, and link them, however many stand on one side. Never pick one silently. Where a trade's advice about a thing meets what that thing's maker says, the claim gives the maker's word first and names the advice as what the trade says.
 5. When a claim turns out wrong, take it off the page, and put it in `cut.md`, on a line that begins with its number, and why. The number is not used again. Whenever you change or drop a claim, search `criteria/` and the other pages for its number and mend what leaned on it, or name it in your reply.
-6. A claim that is true of the wider field and not only of this subject belongs to the wider field's areas; say in your reply which finds you left for those.
+6. A claim that is true of the wider field and not only of this subject belongs to the wider field's areas. List in your reply every find you left, for those or for another refiner's area, with the area it belongs to: nobody else sees them.
 7. Put new words, other names, second meanings and the pages that treat them into `terms.md`, new pages into `pages/index.md`, and split a page that has grown past about 200 lines.
 
 Never change anything under `sources/`, and in `finds/` nothing but the mark. When `terms.md`, `index.md` or `cut.md` is shared with other refiners at work, change only your own lines.

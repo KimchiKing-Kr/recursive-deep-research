@@ -16,7 +16,8 @@
 //   find <folder> [--for <work>] "<spot>"...  what the base has on each spot of a piece of work: a few claims, with who
 //                                             says them. use.tsv notes what was given for which work and what was not
 //                                             there; --none "<spot>" notes that none of what came fits, --missing asks
-//                                             again for all that was not there
+//                                             again for all that was not there; --no-log leaves nothing behind, for one
+//                                             who may only read
 //   note <folder> [--for <work>] "<what it says>" "<their exact words>" <url> ["<who, when>"]
 //                                             something found elsewhere while working: saves the page, sees that the words
 //                                             stand in it, and lays it with the finds nobody has checked yet
@@ -513,7 +514,7 @@ export function check(folder, only) {
   }
   // How much was looked at: "nothing wrong" over nothing read is no result.
   const found = [...states.values()].reduce((n, s) => n + STATES.reduce((m, k) => m + s[k], 0), 0);
-  out.push(`Read: ${findFiles.length} finds files, ${found} finds, ${quotesRead} quotes, ${pagesRead} pages.${found || pagesRead ? "" : " NOTHING TO CHECK: is this the right folder, and are the finds in the form a finder writes?"}`);
+  out.push(`Read: ${findFiles.length} finds files, ${found} finds, ${quotesRead} quotes${only ? "" : `, ${pagesRead} pages`}.${found || pagesRead ? "" : " NOTHING TO CHECK: is this the right folder, and are the finds in the form a finder writes?"}`);
   if (unsaved) out.push(`Read but not saved: ${unsaved} finds, whose quotes nobody can check. An answer that uses one says so.`);
   if (counted.length) out.push(`Claims by use: ${counted.join(", ")}.`);
   if (noSheet.length) out.push(`Occasions without a sheet in criteria/: ${noSheet.join(", ")}.`);
@@ -759,7 +760,9 @@ const saidBy = (rec) => (/^put together from/i.test(rec) ? "    (nobody's words:
   return `    ${n ? "also" : quote.length > 220 ? `${quote.slice(0, 220)}…"` : quote}${who ? ` · ${who.slice(0, 160)}` : ""}`;
 }).join("\n"));
 
-async function find(folder, args) {
+async function find(folder, given) {
+  // For whoever may only read (an agent sent to review, say): it leaves nothing behind.
+  const quiet = given.includes("--no-log"), args = given.filter((a) => a !== "--no-log");
   const at = args.indexOf("--for"), work = at >= 0 ? flat(args[at + 1] ?? "") : "", rest = args.filter((a, i) => at < 0 || (i !== at && i !== at + 1));
   // The answer is worth more than the note of it: a base nobody may write to still answers.
   const write = (rows) => { try { fs.appendFileSync(useFile(folder), rows.map((r) => `${r.join("\t")}\n`).join("")); return true; } catch { return false; } };
@@ -800,7 +803,7 @@ async function find(folder, args) {
   let each = how ? BY_WORDS : GIVEN, shown;
   while (!(shown = list(each))) each--;
   const { out, log } = shown;
-  if (log.length) write(log);
+  if (log.length && !quiet) write(log);
   return out.join("\n").trim();
 }
 
