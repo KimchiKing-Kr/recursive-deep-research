@@ -48,19 +48,25 @@ What was looked for in vain is noted, and what the AI had to find elsewhere is l
 
 ## What we measured
 
-We had a strong model review three escape-room plans, asking for grounds with every point, on its own and with a finished base. Four AI readers, two Claude and two GPT, judged the reviews without being told which was which.
+A strong model reviewed six pieces of work it hadn't seen, asking for grounds with every point: on its own, and with a finished base. Four AI readers, two Claude and two GPT, judged the reviews of each piece without being told which was which.
 
 | | on its own | with the base |
 |---|---|---|
+| **Escape rooms**, three plans; a field the model knows well | | |
+| how good the review was, average place among four ways of reviewing | 2.25 | 2.25 |
 | grounds that fit the very spot they were given for | 47 of 96 | **85 of 96** |
-| how good the points themselves were, average place among four ways of reviewing | 2.25 | 2.25 |
 | tokens for one review | 56,000 to 62,000 | 92,000 to 107,000 |
+| **A kind of fiction the model knows less well**, three unpublished pieces; on its own it could search the web, and did | | |
+| how good the review was, average place among four ways of reviewing | 3.1 | **1.6** |
+| grounds that speak of that very situation (three of the readers) | 40 of 72 | 45 of 72 |
+| tokens for one review | 119,000 to 157,000 | 134,000 to 165,000 |
 
-- **It nearly doubled the grounds that hold.** The points were no better: escape rooms are a field a strong model already knows well. Look for the gain where it knows little.
+- **Where the model knows the field, the base gives it grounds; where it knows it less, better points too.** In the second field the review with the base came first in 8 of 12 judgements, the one without in none. The readers called most of the gaps slight.
+- **The lookup is what makes it cheap.** The same reviewers, before they were allowed to use it, read their way through the base by hand: 2.2 instead of 1.6, and 175,000 to 182,000 tokens.
 - **A question you can put into words is better searched for.** On sixteen such questions an ordinary web search did about as well as a finished base, for a fraction of the price.
-- **Of the first four claims the lookup brings, 96% were of use when it looked by meaning**, 38% when it looked by shared words. Looking by meaning needs a Google key (below).
+- **Of the first four claims the lookup brings, 96% were of use when it looked by meaning**, 38% when it looked by shared words. In the field of fiction, where much is taste, readers found some 40 to 60% worth citing: the AI has to choose. Looking by meaning needs a Google key (below).
 
-This was small: AI readers, one review each, three plans.
+This was small: AI readers, one review each, six pieces, no reader from the trade; the base on fiction had been tried on another work of the same author before.
 
 | Take it when | Use ordinary search or built-in deep research when |
 |---|---|
@@ -164,7 +170,7 @@ A single agent asked the same thing took 2 minutes and 185,000 tokens, and its a
 ## Tested how
 
 - 44 tests of the script and of the plugin's own files, on Linux, macOS and Windows (one, about PDFs, is skipped on Windows): `node --test tests/*.mjs`.
-- One base built from nothing, and the comparisons above.
+- Two bases built from nothing, and the comparisons above.
 - Not tested: a base beyond a few thousand findings, and leading it with tools other than Claude Code.
 
 ## Credits
