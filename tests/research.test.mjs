@@ -516,6 +516,36 @@ test("find without Google goes by shared words, says so, and notes what was not 
   assert.match(check(dir).text, /not in the base \(2\)/);
 });
 
+test("walk shows the base from its root, by title, and opens what the work was not given yet", () => {
+  const dir = folder({ ...base(), "pages/index.md": "# Areas\n- [opening](opening/index.md): how things begin\n- [stage](stage/index.md) (another field): what actors know\n",
+    "pages/opening/second.md": `# Doors\nWhat holds them.\n\n${claimsOf(["o-1", "Wire a maglock to fail open.", "fail open"], ["o-2", "Players forget the first clue."])}`,
+    "pages/stage/one.md": claimsOf(["s-1", "Count the house."]) });
+  const go = (...a) => run("walk", dir, ...a).stdout;
+  assert.match(go(), /\nopening\/: how things begin\n {2}opening\/first\.md {2}First page \[1\]\n {2}opening\/second\.md {2}Doors \[2\]\n\nstage\/ \(another field\): what actors know\n/);
+  assert.match(run("find", dir, "--for", "w", "the maglock").stdout, /\n\nWhat else the base holds, by title: walk <folder> --for "w"\s*$/);
+  assert.match(go("--for", "w"), /Doors \[2, 1 given\]/); assert.match(go("--for", "another"), /Doors \[2\]/);
+  assert.match(go("--for", "w", "opening"), /\n {2}opening\/second\.md {2}Doors: What holds them\. \[2, 1 given\]/);
+  const page = go("--for", "w", "--no-log", "pages/opening/second.md", "stage/one", "nowhere");
+  assert.match(page, /^## Doors \(pages\/opening\/second\.md\)\n- Wire a maglock to fail open\. \(given before\)\n- Players forget the first clue\.\n {4}"/);
+  assert.match(page, /- Count the house\. \(another field\)/); assert.match(page, /No area or page "nowhere" here/);
+  assert.match(go("--for", "w"), /Doors \[2, 1 given\]/, "--no-log leaves nothing");
+  go("--for", "w", "opening/second.md");
+  assert.match(go("--for", "w"), /Doors \[2, 2 given\]/);
+  assert.doesNotMatch(check(dir).text, /Looked for while working/, "opening a page is no question without an answer");
+  const many = folder({ ...base(), ...Object.fromEntries(Array.from({ length: 400 }, (_, i) => [`pages/a${i % 4}/page-number-${i}.md`, `# ${"A long title ".repeat(5)}${i}\n\n${claimsOf([`z-${i}`, `Claim ${i}.`])}`])) });
+  const areas = run("walk", many).stdout;
+  assert.match(areas, /name an area first/); assert.match(areas, /\na0\/ \(100 pages\) \[100\]\n/); assert.ok(areas.length < 2000, String(areas.length));
+  const big = folder({ ...base(), "pages/opening/big.md": claimsOf(...Array.from({ length: 300 }, (_, i) => [`b-${i}`, `Claim ${i} ${"and more ".repeat(20)}.`])) });
+  const one = run("walk", big, "--for", "w", "opening/big.md").stdout;
+  assert.ok(one.length < 30000, String(one.length)); 
+  const next = one.match(/the rest: (opening\/big\.md:(\d+))\s*$/); assert.ok(next, one.slice(-200));
+  assert.match(run("walk", big, "--no-log", next[1]).stdout, new RegExp(`^## P [^\\n]*\\n- Claim ${next[2] - 1} `), "and goes on there, with no note of the first time");
+  const loose = folder({ "pages/문.md": claimsOf(["d-1", "Alone."]), "pages/문/a.md": claimsOf(["d-2", "In the area."]) });
+  assert.match(run("walk", loose, "(no area)").stdout, /문\.md/); assert.match(run("walk", loose, "문/").stdout, /문\/a\.md/); assert.match(run("walk", loose, "문.md").stdout, /Alone/);
+  const other = path.join(loose, "..", `${path.basename(loose)}-other.txt`); fs.writeFileSync(other, "mine"); fs.rmSync(path.join(loose, "use.tsv")); fs.symlinkSync(other, path.join(loose, "use.tsv"));
+  assert.match(run("walk", loose, "문.md").stdout, /Alone/); assert.equal(fs.readFileSync(other, "utf8"), "mine", "a link in somebody's base is not written through"); fs.rmSync(other);
+});
+
 test("what is found while working waits with the unchecked finds, its words held against the page", async () => {
   const server = http.createServer((q, s) => { s.writeHead(q.url === "/no" ? 403 : 200, { "content-type": "text/html" }); s.end(`<p>${"Long page of words. ".repeat(30)}</p><p>A lantern was too precious to touch.</p>`); });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
@@ -541,6 +571,7 @@ test("with Google: nothing is sent before embed, only new claims after it, and t
       const ask = JSON.parse(b); seen.push([q.url.replace(/.*[/:]/, ""), ask, q.headers["x-goog-api-key"]]);
       const vec = (t) => Array.from({ length: 768 }, (_, i) => (t.toLowerCase().includes(["maglock", "clue", "zebra"][i]) ? 1 : 0.01));
       if (/batchEmbed/.test(q.url)) return s.end(JSON.stringify({ embeddings: ask.requests.map((r) => ({ values: vec(r.content.parts[0].text) })) }));
+      if (!ask.questions.r) return s.end(JSON.stringify({ answers: Object.fromEntries(Object.entries(ask.questions).map(([q, { instructions }]) => [q, { noul: /forget/.test(instructions) && /clue/.test(ask.input) ? 0.9 : 0.1 }])) }));
       const c = ask.questions.r.criteria, hit = /zebra/.test(ask.input) ? "pnone" : "p000";
       s.end(JSON.stringify({ answers: { r: { probabilities: Object.fromEntries(Object.keys(c).map((k) => [k, k === hit ? 0.9 : 0.01])) } } }));
     });
@@ -560,6 +591,16 @@ test("with Google: nothing is sent before embed, only new claims after it, and t
     const out = await go("find", dir, "a clue nobody recalls", "a zebra walks in");
     assert.match(out, /## a clue nobody recalls\n- Players forget the first clue\./);
     assert.match(out, /## a zebra walks in\nNothing in the base speaks of this/);
+    const work = path.join(dir, "..", `${path.basename(dir)}-work.txt`), n = seen.length; fs.writeFileSync(work, "A room with one clue, told at the door.");
+    assert.match(await go("find", dir, "--for", "w", "--work", work), /nothing was sent: .*RESEARCH_GOOGLE=whole/);
+    assert.equal(seen.length, n, "a yes to sentences is none to the whole work");
+    env.RESEARCH_GOOGLE = "whole";
+    assert.match(await go("find", dir, "--for", "w", "--work", path.join(dir, "no-such-file")), /name the one file/);
+    const spoke = await go("find", dir, "--for", "w", "--work", work);
+    assert.match(spoke, /^Of 4 claims[^\n]*\n- Players forget the first clue\.\n/); assert.doesNotMatch(spoke, /maglock/);
+    assert.match(await go("find", dir, "--for", "w", "a clue nobody recalls"), /\n- Players forget the first clue\. \(given today; who says it: pages\/[^\n]*\)/, "what the whole work brought is not told twice");
+    assert.match(await go("find", dir, "--for", "w", "--work", work), /\n- Players forget the first clue\. \(given before for this work\)\n {4}"/, "a second reader gets it whole");
+    fs.rmSync(work);
     assert.ok(seen.every(([, , k]) => k === "k-1"));
     server.close(); server.closeAllConnections();
     env.RESEARCH_GOOGLE = "";

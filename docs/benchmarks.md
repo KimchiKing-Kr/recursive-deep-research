@@ -32,8 +32,31 @@ The reviews above were made the older way: the AI settled its points, then read 
 | tokens for one review, the whole agent | 100,000 and 106,000 | 109,000 and 110,000 |
 
 - The clearest case: five test teams had got stuck because they took decorative dots for a clue. Points first told the maker to keep the artwork; knowledge first told them to remove the dots.
-- The invented plans held twelve places where one small fact turns the right advice round. There both ways got 8 to 9 right, and so did the model on its own.
+- The invented plans held twelve places where one small fact turns the right advice round. There both ways got 8 to 9 right, and so did the model on its own. Those were single runs: knowledge first, run again, got 11.
 - A document that ties claims together by decision (what it turns on, why, for, against, what went wrong) came out about level in place of the sheet: above it in 9 of 20 rankings. Most gaps were called slight.
+
+## New plans, with and without the base
+
+To see whether that holds elsewhere, two more plans were invented, again in two versions each, with 24 such places in all. Each was reviewed twice without a base and twice with it (knowledge first), and ranked by one Claude and one GPT that didn't know which was which.
+
+| | without a base | with the base |
+|---|---|---|
+| ranked above the other, of 32 comparisons | 4 | **28** |
+| places decided rightly, of 24 | 17 (GPT's count), 19 (Claude's) | **20** |
+
+## What nobody asked about
+
+An AI at work asks about what it noticed. To see what that leaves out, agents read all 992 claims beside a plan and named the 15 that matter most. Asking had missed 5 to 7 of them on most plans, 36 in six reviews. Two ways were tried to bring those:
+
+| | of the 36 missed | what it costs |
+|---|---|---|
+| going on from the titles (`walk`): up to 6 of 105 pages opened | 12 | some 5,000 tokens, nothing sent anywhere |
+| the claims look at the work (`find --work`): the next 20 | 10 | about a cent, the whole text goes to Google |
+| both, with the next 25 by the second way | **19** | |
+| six pages drawn by lot | 3 | |
+
+- One reader per review chose the pages. With titles alone, four readers found as much (8 of 24) as with a line on each page, at half the length.
+- On the two new plans, reviews that began with `find --work` and asked one thing a sentence decided 23 of 24 places rightly, against 20 before. As a whole they ranked level: above the earlier way in 15 of 32 comparisons, for 113,000 tokens against 108,000. What `walk` does to a finished review was not measured.
 
 ## The lookup
 
@@ -62,4 +85,4 @@ Of 36 claims from the base on escape rooms, held against their sources, 31 said 
 
 ## Limits
 
-These were small trials: AI readers, one review per way and piece, ten pieces in all (the three real rooms served in both comparisons), no reader from the trade. The base on fiction had been steered by another work of the same author before. Between the lookup and the base read by hand, chance plays a part too. Not tested: a base beyond a few thousand findings, and leading the research with tools other than Claude Code.
+These were small trials: AI readers, one or two reviews per way and piece, fourteen pieces in all (the three real rooms served in two comparisons), no reader from the trade. Everything since January rests on one base, the one on escape rooms. The base on fiction had been steered by another work of the same author before. Between the lookup and the base read by hand, chance plays a part too. Not tested: a base beyond a few thousand findings, and leading the research with tools other than Claude Code.
