@@ -33,7 +33,7 @@ Read `brief/by-use/<occasion>.md`, search `brief/all.md` for what it may have mi
 - A question goes in when it would change the judgement of a piece of work, not because there is a claim for it. It asks about the work, so that whoever has the work before them can answer it.
 - Order them by what matters most to the work, not by area. What several claims say of one thing is one question.
 - The grounds name people and what they saw, said or measured, and of what, so that whoever uses the sheet can say it on without opening anything. The strongest two or three, not all.
-- Where claims disagree, the question names both sides. Say where one doesn't apply: advice from the wider field can be wrong for this subject. Nothing goes in that no claim bears out.
+- Give the reason a claim gives, and where it therefore doesn't hold: whoever uses the sheet weighs it by that. Where no claim says why, leave it out. Where claims disagree, the question names both sides and on what it turns. Say where one doesn't apply: advice from the wider field can be wrong for this subject. Nothing goes in that no claim bears out.
 - Link it at its occasion in `index.md`.
 
 Then put the questions to each example, from what its finds say it does and what people said of it, and write into `criteria/tried/<occasion>.md`, a line an example: which questions told good from bad, which didn't, what people spoke of that none of them asks. Each line links the finds file of its example, as the check goes by that link. Mend the sheet by that. A question that several of the examples could have borne out and didn't goes back to being a claim; one they show nothing about stays, noted there as untried; one that is missing and has no claim yet is an open question for your reply.

@@ -82,7 +82,7 @@ Judged here: <what>. Look at the work itself first: <what to take in>. Read the 
 
 1. **<the question to put to the work>**
    Right: <how it shows when it is right>. Wrong: <how it shows when it isn't>.
-   Differs: <where those who know disagree, what is no fault, where it doesn't apply>.
+   Why: <what makes it so>. So not where: <the reason is absent, what is then no fault; where those who know disagree, and on what it turns>.
    Grounds: <who, of what: what they saw, said or measured>. ([<page>](../pages/<area>/<page>.md)) <area>-<n>, <area>-<n>
 ```
 
