@@ -1,6 +1,6 @@
 # What was measured, and how
 
-December 2026. [한국어](benchmarks.ko.md)
+December 2026 and January 2027. [한국어](benchmarks.ko.md)
 
 ## Reviews with and without a base
 
@@ -21,6 +21,19 @@ A strong model reviewed six pieces of work it hadn't seen and was asked for grou
 - Where the model knows the field, the base gives it grounds; where it knows it less, the review as a whole was better too.
 - In the fiction reviews the other two ways were the same base read by hand (first three times, average place 2.2, 175,000 to 182,000 tokens) and an older, larger base on the same subject (first once, average place 3.2).
 - The readers called most of the gaps slight.
+
+## Knowledge first, judgement after
+
+The reviews above were made the older way: the AI settled its points, then read the sheet and looked up evidence. In January 2027 that was held against reading sheet and claims first and judging after, by weighing what speaks for and against in the circumstances of that very work. The same base on escape rooms, seven descriptions of rooms (three real ones, and two invented plans in two versions each), one review per way. AI readers ranked them without being told which was which: one Claude and one GPT the four invented ones, two of each the three real ones, which makes 20 rankings. Order and weighing were changed together; which of the two did it was not tested apart.
+
+| | points first, evidence after | knowledge first, judgement after |
+|---|---|---|
+| ranked above the other, of 20 comparisons | 1 | **19** |
+| tokens for one review, the whole agent | 100,000 and 106,000 | 109,000 and 110,000 |
+
+- The clearest case: five test teams had got stuck because they took decorative dots for a clue. Points first told the maker to keep the artwork; knowledge first told them to remove the dots.
+- The invented plans held twelve places where one small fact turns the right advice round. There both ways got 8 to 9 right, and so did the model on its own.
+- A document that ties claims together by decision (what it turns on, why, for, against, what went wrong) came out about level in place of the sheet: above it in 9 of 20 rankings. Most gaps were called slight.
 
 ## The lookup
 
@@ -49,4 +62,4 @@ Of 36 claims from the base on escape rooms, held against their sources, 31 said 
 
 ## Limits
 
-These were small trials: AI readers, one review per way and piece, six pieces, no reader from the trade. The base on fiction had been steered by another work of the same author before. Between the lookup and the base read by hand, chance plays a part too. Not tested: a base beyond a few thousand findings, and leading the research with tools other than Claude Code.
+These were small trials: AI readers, one review per way and piece, ten pieces in all (the three real rooms served in both comparisons), no reader from the trade. The base on fiction had been steered by another work of the same author before. Between the lookup and the base read by hand, chance plays a part too. Not tested: a base beyond a few thousand findings, and leading the research with tools other than Claude Code.

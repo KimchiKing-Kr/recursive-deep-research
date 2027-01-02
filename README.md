@@ -53,7 +53,7 @@ The first two leave a base, the last two one answer.
 - **They know the field next door.** Studying escape rooms led to research on how people remember an experience, and that corrected advice the trade itself gives.
 - **They tell you when it is only their opinion.** Where nothing fits, Claude is told to say so, and the gap is where the next round of study begins.
 
-Judged blind, the reviews of unpublished fiction written this way came **first in 8 of 12 rankings** of four ways of reviewing. Claude on its own, free to search the web, came first in none. On escape-room plans, 85 of 96 pieces of evidence hit the exact point they were cited for, against 47 without. [Method, all results, limits](docs/benchmarks.md)
+Judged blind, the reviews of unpublished fiction written with such a base came **first in 8 of 12 rankings** of four ways of reviewing. Claude on its own, free to search the web, came first in none. On escape-room plans, 85 of 96 pieces of evidence hit the exact point they were cited for, against 47 without. [Method, all results, limits](docs/benchmarks.md)
 
 ## How it studies a field
 
@@ -70,8 +70,9 @@ Judged blind, the reviews of unpublished fiction written this way came **first i
 
 What it learned is kept as a knowledge base in which every claim carries its quote and its source. You go on asking as before: "review this". One line in your `AGENTS.md` or `CLAUDE.md` tells Claude when to open it, and the base stays out of its context until then:
 
-1. **The sheet** for that kind of work. Claude looks at the work and settles what it has to say first; the sheet adds what it missed.
-2. **A lookup.** Claude decides what it has to say, then looks up evidence for all of it in one go, and gets a few claims for each point, with who said it in what words.
+1. **The sheet** for that kind of work. Claude takes in the work, then reads on one sheet what those who know look at, and where they disagree.
+2. **A lookup.** For every part of the work at once, it gets the few claims that bear on it, with who said it in what words.
+3. **Then it judges.** It weighs what speaks for and against, and when each holds, by the circumstances of this very work. Knowledge first, judgement after: on seven escape-room descriptions, blind judges put this above the way it worked before, points first and evidence after, in [19 of 20 rankings](docs/benchmarks.md#knowledge-first-judgement-after).
 
 So the base can grow far past what any model can read at once, and a review still reads only a sheet and a few claims. What Claude looked for and didn't find is where the next round begins: **the base grows where you use it.**
 
@@ -92,7 +93,7 @@ flowchart LR
   M -- words, works, people, gaps:<br>where to look next --> F
   C --> R[refiner<br>pages, words,<br>sheets]
   R --> B([knowledge base])
-  B --> U[an AI at work<br>sheet, then lookup]
+  B --> U[an AI at work<br>sheet, lookup, then judgement]
   U -- what was missing --> M
   C --> A([answer.md])
 ```
