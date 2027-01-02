@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/banner.png" alt="Recursive Deep Research: for when you don't know what to ask." width="820"></p>
 
 > [!WARNING]
-> **This shreds tokens.** [How many?](#faq)
+> **This shreds tokens. Only run it on work that is worth that much.** [How many?](#faq)
 
 **Search answers the question you ask. This goes after the ones you didn't know to ask.**
 
