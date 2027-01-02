@@ -1,15 +1,19 @@
+<p align="center"><img src="assets/banner.png" alt="Recursive Deep Research: for when you don't know what to ask." width="820"></p>
+
 > [!WARNING]
-> **This shreds tokens.** One knowledge base took 17 million, one answer 3 to 6 million, mostly of the cheapest models.
+> **This shreds tokens.** [How many?](#faq)
 
-# Recursive Deep Research
+**Search answers the question you ask. This goes after the ones you didn't know to ask.**
 
-**An AI that does your work should see what an expert in the field would look at, without being told to.** Name the field, and this Claude Code plugin builds a knowledge base for it: cheap agents search in rounds, and the words, works and people one round brings decide where the next one goes, also out of the subject. From then on, whichever AI reviews, plans or makes something in that field works from the base, and names who said, saw or measured what.
+Name a subject. Dozens of cheap agents search it in rounds, and every round is steered by what the last one dug up: a word the trade uses, a book its people keep citing, a name that won't go away. What you get is a knowledge base in which every claim carries its quote and its source, and a Claude that works from it like someone who knows the field.
+
+**Blind-tested on escape-room plans: 85 of 96 pieces of evidence hit the exact point they were cited for. The same model on its own: 47.** [Numbers](#numbers)
 
 [![test](https://github.com/KimchiKing-Kr/recursive-deep-research/actions/workflows/test.yml/badge.svg)](https://github.com/KimchiKing-Kr/recursive-deep-research/actions/workflows/test.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-2f6f5e.svg)](LICENSE) · [한국어](README.ko.md)
 
 ## Install
 
-In Claude Code 2.1.275 or later, with [Node.js](https://nodejs.org) 20 or later on your machine:
+In Claude Code, with [Node.js](https://nodejs.org) 20 or later on your machine:
 
 ```
 /plugin install recursive-deep-research --marketplace KimchiKing-Kr/recursive-deep-research
@@ -17,77 +21,79 @@ In Claude Code 2.1.275 or later, with [Node.js](https://nodejs.org) 20 or later 
 
 Then say what you are after:
 
-- *"Build a knowledge base on museum labels. I want an AI to review ours, with grounds for every point."*
+- *"Build a knowledge base on museum labels. I want an AI to review ours, with evidence for every point."*
 - *"Here are my notes on running a small bakery. Grow them into everything someone in that trade would know."*
 - *"I don't even know what to ask about this. Find out what I should be asking."*
 - *"I've searched this three different ways and it isn't there. What am I missing?"*
 
-A subject is enough; you don't need a question. The first two leave a base. The last two leave one answer, made the same way in a temporary folder.
+The first two leave a base, the last two one answer.
 
 <details>
-<summary>Other ways to install, calling it by name, updating</summary>
+<summary>Requirements, other ways to install, updating</summary>
 
+- The one-line install needs Claude Code 2.1.275 or later. The plugin needs web search, Node.js and `curl`. To read PDFs, `pdftotext` (from poppler) too.
 - With the [skills](https://github.com/vercel-labs/skills) command line: `npx skills add KimchiKing-Kr/recursive-deep-research -g`
 - In an older Claude Code: `/plugin marketplace add KimchiKing-Kr/recursive-deep-research`, then `/plugin install recursive-deep-research@recursive-deep-research`
 - By name: `/recursive-deep-research:recursive-deep-research`
-- To update: `/plugin marketplace update recursive-deep-research`. Claude Code doesn't do it by itself for other people's marketplaces unless you turn that on in `/plugin`.
-- **Codex and others:** the instructions are plain text and the script is plain Node, so they can read `SKILL.md` and run it. The four agents are for Claude Code; elsewhere their texts serve as briefs. That way hasn't been tested much.
-- **[`directory/`](directory/)** is an edition for Anthropic's plugin directory, which takes texts only from most publishers. It holds the script as a [blueprint](directory/skills/recursive-deep-research/program.md), and Claude builds it on first use. Three scripts built that way judged 300 real and deliberately broken quotes exactly as the one here does. It is of the first version: it has the search and the pages, not yet the sheets and the lookup.
+- To update: `/plugin marketplace update recursive-deep-research`, or turn on auto-update for it in `/plugin`
+- **Codex and others** can read `SKILL.md` and run the script, which is plain Node. The texts in `agents/` then serve as briefs.
+- [`directory/`](directory/) is a text-only edition for Anthropic's plugin directory, based on the first version.
 
 </details>
 
-## What the AI at work does with it
+## Before / after
 
-The base grows past what any model can read at once, so it isn't read. Three small things stand in front of it:
+An escape room opens with a sheet of paper that has to be folded just right. Claude reviews the plan and sees the risk: players could get stuck right there. What can it back that up with?
 
-1. **One line in your `AGENTS.md` or `CLAUDE.md`** says when to open it. You go on asking for the work as before: "review this".
-2. **A sheet for each kind of work**: about fifteen questions an expert would put to such a work, with how it looks when it is right and when it is wrong. They are drawn out of the base and tried on real examples.
-3. **A lookup.** The AI settles its points first, then asks for grounds for all of them at once, and gets a few claims for each, with who said it in what words. When the base has nothing, it says so, and the point stands as the AI's own view.
+**On its own, from memory:**
 
-What was looked for in vain is noted, and what the AI had to find elsewhere is left in the base for checking. The next round of research begins with both.
+> Nicholson's 2015 survey of 175 escape-room facilities separates sequential, open and path-based structures, and notes that open and path-based ones let more people work at once.
 
-## What we measured
+**With a knowledge base on escape rooms:**
 
-A strong model reviewed six pieces of work it hadn't seen, asking for grounds with every point: on its own, and with a finished base. Four AI readers, two Claude and two GPT, judged the reviews of each piece without being told which was which.
+> SCRAP's trial show, with about 400 people, had a final puzzle about where to fold a card that almost nobody could do. Ishii Masanobu, who designed the printed pieces, told 4Gamer in 2011 that it was judged too hard, and the card was changed to show where to fold. Yours comes first, where a stall costs more.
 
-| | on its own | with the base |
+Somebody had already built nearly the same puzzle, seen it defeat almost everyone at a trial show, and said how they fixed it, in an interview in Japanese. Nobody asked Claude to look for that. It was in the base.
+
+## Numbers
+
+The same model did the same work with and without the base. The judges, two Claudes and two GPTs, weren't told which was which.
+
+| | On its own | With the base |
 |---|---|---|
-| **Escape rooms**, three plans; a field the model knows well | | |
-| how good the review was, average place among four ways of reviewing | 2.25 | 2.25 |
-| grounds that fit the very spot they were given for | 47 of 96 | **85 of 96** |
-| tokens for one review | 56,000 to 62,000 | 92,000 to 107,000 |
-| **A kind of fiction the model knows less well**, three unpublished pieces; on its own it could search the web, and did | | |
-| how good the review was, average place among four ways of reviewing | 3.1 | **1.6** |
-| grounds that speak of that very situation (three of the readers) | 40 of 72 | 45 of 72 |
-| tokens for one review | 119,000 to 157,000 | 134,000 to 165,000 |
+| Evidence that fits the exact point it was cited for (escape-room plans) | 47 of 96 | **85 of 96** |
+| Ranked first by blind judges, out of four ways of reviewing (unpublished fiction; on its own it could search the web) | 0 of 12 | **8 of 12** |
 
-- **Where the model knows the field, the base gives it grounds; where it knows it less, the review as a whole was better too.** In the second field the review with the base came first in 8 of 12 judgements, the one without in none. The readers called most of the gaps slight.
-- **The lookup is what makes it cheap.** The same reviewers, before they were allowed to use it, read their way through the base by hand: 2.2 instead of 1.6, and 175,000 to 182,000 tokens.
-- **A question you can put into words is better searched for.** On sixteen such questions an ordinary web search did about as well as a finished base, for a fraction of the price.
-- **Of the first four claims the lookup brings, 96% were of use when it looked by meaning**, 38% when it looked by shared words. In the field of fiction, where much is taste, readers found some 40 to 60% worth citing: the AI has to choose. Looking by meaning needs a Google key (below).
+The base on escape rooms took 78 agents, three rounds and under two hours. Out came **992 claims on 105 pages**, drawn from 1,767 findings.
 
-This was small: AI readers, one review each, six pieces, no reader from the trade; the base on fiction had been tried on another work of the same author before.
+Method, full results and limits: [docs/benchmarks.md](docs/benchmarks.md).
 
-| Take it when | Use ordinary search or built-in deep research when |
-|---|---|
-| an AI will do the same kind of work again and again, and should do it as someone from that field would | one question needs an answer |
-| you want a field laid out, including the parts you didn't know were part of it | you want an ordinary introduction to a subject |
-| your own notes should grow into something larger, with sources | you are choosing between options you already know |
-| you looked, with other words too, and it isn't there | the subject changes by the month: a base would give old answers |
+## How it finds what you didn't ask for
 
-<details>
-<summary>Others that may suit you better</summary>
+- **A subject is enough.** No question, no outline, no list of subtopics. Working out what there is to ask is the first thing it does.
+- **Every round picks the next.** Words nobody here knew, works the sources lean on, questions every finder came back empty-handed on. That is the recursion.
+- **It leaves the subject on purpose.** Some agents follow a lead out into the crafts a field borrows from. The base on escape rooms ended up in research on how people remember an experience, and used it to correct advice the trade itself gives.
+- **Every quote is looked up in its saved page, by a script.** Before it goes into the base, a stronger model opens that page to see whether it really says so.
+- **A critic attacks the goal as well as the answer.** It asks whether this is the right thing to look for at all.
+- **It never starts over.** `map.md` keeps what was searched, with which words, and what is still fog. Any later session goes on from there.
+- **Your own notes are the seed.** A list, a draft, class notes: it grows them, and checks what they say.
 
-| You want | Take |
-|---|---|
-| a report on a clear question, in minutes | the deep research built into your assistant, or [claude-deep-research-skill](https://github.com/199-biotechnologies/claude-deep-research-skill), which writes Markdown, HTML and PDF |
-| what people said about something in the last month, on Reddit, X or YouTube | [last30days](https://github.com/mvanhorn/last30days-skill) |
-| a wiki that several agent tools read and add to | [llm-wiki](https://github.com/nvk/llm-wiki) |
-| to find what you hadn't thought to look for, with every quote checked against its page | this one |
+## Once the base is there
 
-</details>
+You go on asking as before: "review this". One line in your `AGENTS.md` or `CLAUDE.md` tells Claude when to open it, and the base stays out of its context until then:
 
-## How it goes
+1. **A sheet for each kind of work**: the questions an expert would put to it, and how it looks when it is right and when it is wrong.
+2. **A lookup.** Claude decides what it has to say, then looks up evidence for all of it in one go, and gets a few claims for each point, with who said it in what words.
+
+So the base can grow far past what any model can read at once, and a review still reads only a sheet and a few claims. What Claude looked for and didn't find is where the next round begins: **the base grows where you use it.**
+
+## Or just one answer
+
+![It finds the question nobody asked. An example. Asked: how to get AIs to recommend a plugin. First answer: a recommendation won't bring the first stars, because the tools that find skills look at popularity first. Then the critic asks: doesn't the assistant have a plugin search of its own? The answer turns round: it does, and it showed no star counts. One maker traced 216 of 820 installs to Claude's own suggestions. A real run: 16 agents, 398 findings, about 30 minutes.](assets/answer-turned-round.en.png)
+
+The same rounds, kept in a temporary folder, end in one `answer.md`: the answer, what it rests on, what was turned down and why. That run asked about this very repository, with an earlier version of the plugin. Look through it: [the first answer](examples/getting-recommended-by-ai/answer-first-draft.md), [the final one](examples/getting-recommended-by-ai/answer.md), [the whole folder](examples/getting-recommended-by-ai/).
+
+## How it works
 
 ```mermaid
 flowchart LR
@@ -103,80 +109,66 @@ flowchart LR
   C --> A([answer.md])
 ```
 
-1. **It begins with the work.** A strong model does a real piece of it without any help. What it doesn't see, guesses at or can name no grounds for is dug first.
-2. **The first round looks wide**: what this field consists of, what its own people call things, who teaches it and who argues. Some finders get the map of what is known and others don't, so that they don't all look where it already points.
-3. **What came back chooses the next round**: words nobody here knew, works the sources refer to, gaps. A few finders each time follow a lead out of the subject, into the crafts it borrows from. In the base on escape rooms that led to research on how people remember an experience, which mended advice the trade itself gives.
-4. **A script looks up each quote in its saved page.** Then a stronger model opens the page behind it, because cheap agents quote correctly and still misread.
-5. **Checked findings become pages, and pages become sheets.** Each claim carries its quote and source.
-6. **A critic asks what is missing** and whether this is the right thing to look for at all.
-7. **A base rests, it doesn't end.** `map.md` shows what was searched, with which words and when, so any later session can go on.
+| Agent | Model | Does |
+|---|---|---|
+| finder | a cheap one (Haiku or similar) | searches one question, saves what it read, writes down what it found |
+| checker | a mid-size one (Sonnet or similar) | opens the source behind a finding and writes what it really says |
+| refiner | a mid-size one (Sonnet or similar) | turns checked findings into pages and sheets |
+| critic | the one you are using | says whether the goal and the way are right, and what is missing |
 
-It runs in a session of its own where it can, so that it doesn't fill up or block the one you are working in.
+## FAQ
+
+**How many tokens, exactly?**
+A base of about a thousand claims took 17 million, an answer 3 to 6 million, mostly Haiku's. Each finder takes 140,000 to 330,000. There is no built-in cap, so give it a limit in your request, or stop it whenever you like: what was found stays, and it goes on from there.
+
+**Do I need it for every question?**
+No. For a quick fact, just ask Claude. This is for a field you want your AI to know, and for the times when you can't tell what to ask.
+
+**What about a subject that changes every month?**
+Ask it for an answer instead of a base. The map it leaves stays useful; the answers are fetched fresh.
+
+**Will it block the session I'm working in?**
+Where it can, it runs in a session of its own and brings back only the outcome.
 
 <details>
-<summary>What a base looks like</summary>
+<summary><b>What does it run, and what leaves my machine?</b></summary>
+
+- **One script**, `scripts/research.mjs`. It fetches pages with `curl`, compares quotes, builds the condensed version of a base and looks claims up. No package, no server, no hook. A copy is kept in the base, so whoever uses the base doesn't need the plugin.
+- **What leaves:** search queries, to the web search Claude uses (or [Exa](https://exa.ai), if you have that connector), and requests for the pages it reads. Nothing goes to the author of this plugin.
+- **Google only if you say so.** The lookup goes by shared words, or by meaning with Google's models, which finds far better. That is off until you set both `GEMINI_API_KEY` and `RESEARCH_GOOGLE=yes` and run `embed` on the base once. Then Google gets the claims with their records and, at each lookup, the sentences about your work that Claude asks with, along with what it noted while working. It costs about three cents for a thousand claims, then about 0.05 cents per point looked up.
+- **It writes in the research folder**, `knowledge/<topic>/` for a base, and one line into your `AGENTS.md` or `CLAUDE.md`, which it tells you about. An answer, its map and what was calculated for it go to `docs/research/<date>-<topic>/`.
+- **The base remembers what it was asked.** `use.tsv` and `finds/_use/` hold sentences about your work: in a repository others can see, keep them out of git. `sources/` holds whole pages of others: keep that private too.
+- **Permissions.** Agents write their findings files themselves, so let file edits through (accept-edits or auto mode). To let the script run without asking: `Bash(node *recursive-deep-research*/scripts/research.mjs *)`.
+- Pages behind a login, and pages that show nothing without JavaScript, can't be saved. Findings from them are kept and marked.
+
+</details>
+
+<details>
+<summary><b>What does a base look like?</b></summary>
 
 | Part | Holds | For |
 |---|---|---|
 | `index.md` and the sheets | how to work from the base, what to look at | read at every such work |
-| shortest | the claims alone, no dates, no sources, one list per occasion | loading into another tool, searching without the script |
 | pages | each claim with its quote and its source | the lookup, and reading |
+| shortest | the claims alone, one list per occasion | loading into another tool |
 | originals | the pages as they were fetched | proving it |
 
-The one on escape rooms took three rounds, 78 agents and somewhat under two hours: 1,767 findings, 992 claims on 105 pages in 23 areas. Of 36 claims held against their sources by hand, 31 said exactly what the source says and 5 shaded it. One fault was instructive: it passed on a wiring rule of the trade that makers of the part warn against. A rule like that is now held against what the maker says.
+One claim, as it stands on its page, with its record:
+
+```markdown
+- SCRAP's debug show, about 400 people, exposed a last puzzle (where to fold a card) that almost nobody
+  could do; the card was redesigned before opening to show where to fold. #players-get-stuck [^testing-47]
+
+[^testing-47]: "そこで最後の問題の難度が高すぎるという話になりまして。" · Ishii Masanobu, designer of the show's
+  printed pieces, 4Gamer, 22 Dec 2011 · sources/4gamer.net/... · finds/_sweep/2026-12-28-japan-china.md
+```
 
 </details>
-
-<details>
-<summary>The four agents and their models</summary>
-
-| Agent | Model | Does |
-|---|---|---|
-| finder | a cheap one (Haiku or similar) | searches one question, saves what it read, writes one file of findings |
-| checker | a mid-size one (Sonnet or similar) | opens the source behind a finding and writes what it really says |
-| refiner | a mid-size one (Sonnet or similar) | turns checked findings into pages of the knowledge base |
-| critic | the one you are using | says whether the goal and the way are right, and what is missing |
-
-In Claude Code the plugin picks Haiku and Sonnet by itself. In another tool, use the models of that size you have there.
-
-</details>
-
-## When it is one answer
-
-![It finds the question nobody asked. An example. Asked: how to get AIs to recommend a plugin. First answer: a recommendation won't bring the first stars, because the tools that find skills look at popularity first. Then the critic asks: doesn't the assistant have a plugin search of its own? The answer turns round: it does, and it showed no star counts. One maker traced 216 of 820 installs to Claude's own suggestions. A real run: 16 agents, 398 findings, about 30 minutes.](assets/answer-turned-round.en.png)
-
-You get **`answer.md`**: the answer, what it rests on, what was turned down and why, what is still open. The run in the picture asked about this very repository, with an earlier version of the plugin. You can read [the first answer](examples/getting-recommended-by-ai/answer-first-draft.md), [the final one](examples/getting-recommended-by-ai/answer.md) and [the whole folder](examples/getting-recommended-by-ai/).
-
-A single agent asked the same thing took 2 minutes and 185,000 tokens, and its answer was good. Two AI readers who weren't told which was which split one to one. The long run had found what the short one never looked for: the assistant's own search, and that maker's count. It had also skipped plain advice, which was then added.
-
-## What it does on your machine
-
-- **It needs** Claude Code with web search, [Node.js](https://nodejs.org) 20 or later and `curl`, and `pdftotext` (from poppler) if it is to read PDFs. No package, no server, no hook.
-- **It runs one script**, `scripts/research.mjs`, which fetches pages with `curl`, compares quotes, writes the short layer of a base and looks claims up. A copy of it lies in the base, so that whoever uses the base doesn't need the plugin. Your search queries go to the web search Claude uses.
-- **Google only if you say so.** Looking up by meaning uses Google's models. It is off until you set both `GEMINI_API_KEY` and `RESEARCH_GOOGLE=yes`, and run `embed` on the base once. Then Google gets the claims with their records and, at each lookup, the sentences about your work that the AI asks with. It costs about three cents for a thousand claims, then a twentieth of a cent a spot. Without it the lookup goes by shared words.
-- **It writes in the research folder**, `knowledge/<topic>/` for a base, and one line into your `AGENTS.md` or `CLAUDE.md`, which it tells you about. An answer is made in a temporary folder; the answer, its map and what was calculated for it go to `docs/research/<date>-<topic>/`.
-- **The base remembers what it was asked**: `use.tsv` and `finds/_use/` hold sentences about your work. In a repository others can see, keep them out of git.
-- **There is no built-in cap on tokens.** Each search agent takes 140,000 to 330,000. Give it a limit in your request. When you stop it, the map holds what was found, so you can go on later.
-
-<details>
-<summary>Permissions, Exa, pages it can't save</summary>
-
-- Agents write their findings files themselves, so let file edits through (accept-edits or auto mode), or you will be asked for each one. To let the script run without asking each time, add this to your permission rules: `Bash(node *recursive-deep-research*/scripts/research.mjs *)`.
-- Search agents can use [Exa](https://exa.ai) if you have that connector. Without it they use Claude's own web search.
-- Pages behind a login, and pages that show nothing without JavaScript, can't be saved. Findings from them are kept, marked as not saved, and the check counts them.
-
-</details>
-
-## Tested how
-
-- 44 tests of the script and of the plugin's own files, on Linux, macOS and Windows (one, about PDFs, is skipped on Windows): `node --test tests/*.mjs`.
-- Two bases built from nothing, and the comparisons above.
-- Not tested: a base beyond a few thousand findings, and leading it with tools other than Claude Code.
 
 ## Credits
 
 Edited together from Matt Pocock's [`wayfinder` and `research`](https://github.com/mattpocock/skills), Vinta's [`blindspot`](https://github.com/vinta/hal-9000), Nous Research's [`llm-wiki`](https://github.com/NousResearch/hermes-agent) and rankinbc's [`RecursiveResearch`](https://github.com/rankinbc/RecursiveResearch), all MIT, and from the author's own way of working. Changes are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-If it found you something you hadn't known to ask for, a star helps the next person find it.
+Star ⭐ if it found you something you hadn't known to ask for.
 
 [MIT](LICENSE)
