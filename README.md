@@ -5,7 +5,7 @@
 
 **Put an expert in your workflow.**
 
-Name a field, and Claude goes and studies it, including what you would never think to ask. After that you just say "review this", and it works like someone who knows the trade: who has tried this before, where it went wrong, what they did about it.
+Name a field, and Claude becomes an expert in it, including the parts you would never think to ask about. After that you just say "review this", and it tells you who has tried this before, where it went wrong and what they did about it.
 
 Shown a plan for an escape room that opens with a sheet of paper to fold, it said:
 
