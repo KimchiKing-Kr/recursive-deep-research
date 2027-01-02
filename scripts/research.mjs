@@ -653,7 +653,7 @@ async function compact(folder) {
 const LEAST = 0.005, GIVEN = 4, LEAST_GIVEN = 2, NEW = 2, MAX_SHOWN = 24_000, BY_WORDS = 6, SPEAKING = 25, WHOLE = "(the whole work)", OPENED = "(opened) ", NO_AREA = "(no area)", MAX_WORK = 400_000, PIECE = 60_000, CANDIDATES = 100, SIZE = 768, CUT = 400;
 const useFile = (folder) => path.join(folder, "use.tsv"), flat = (s) => s.replace(/\s+/g, " ").trim();
 // One line a spot: day, work, spot, what was given ("-" when nothing there spoke of it).
-const uses = (folder) => { try { return read(useFile(folder)); } catch { return ""; } };
+const uses = (folder) => { try { return fs.statSync(useFile(folder)).isFile() ? read(useFile(folder)) : ""; } catch { return ""; } };
 // The answer is worth more than the note of it: a base nobody may write to still answers. A link is left alone: a base
 // that came from somebody else would have it write into another file.
 const noted = (folder, rows) => { try { if (fs.lstatSync(useFile(folder), { throwIfNoEntry: false })?.isSymbolicLink()) return false; fs.appendFileSync(useFile(folder), rows.map((r) => `${r.join("\t")}\n`).join("")); return true; } catch { return false; } };
@@ -876,7 +876,7 @@ function walk(folder, given) {
   // The subject's own areas first, as in brief/.
   const order = [...areas].sort(([a], [b]) => (fields.get(a) ? 1 : 0) - (fields.get(b) ? 1 : 0));
   if (!names.length) {
-    const top = `The base by its branches; in brackets how many claims${had.size ? ", and how many of them this work was given" : ""}. Open what may change the work: walk <folder>${work ? ` --for "${work}"` : ""} <area>/<page>.md ...`;
+    const top = `The base by its branches; in brackets how many claims${had.size ? ", and how many of them this work was given" : ""}. Open what may change the work with: walk <folder>${work ? ` --for "${work}"` : ""} <area>/<page>.md ... (about half as long as the file itself)`;
     const all = [top, ...order.flatMap(([a, pages]) => [`\n${head(a)}`, ...pages.map((p) => `  ${p.r}  ${p.title} ${count(p.claims)}`)])].join("\n");
     // Too large to show whole: the areas, and each opens by its name.
     return all.length <= MAX_SHOWN ? all : [`${top}\nToo many pages to name at once: name an area first.`, "", ...order.map(([a, pages]) => `${head(a)} (${pages.length} pages) ${count(of(pages))}`)].join("\n");

@@ -44,6 +44,12 @@ To see whether that holds elsewhere, two more plans were invented, again in two 
 | ranked above the other, of 32 comparisons | 4 | **28** |
 | places decided rightly, of 24 | 17 (GPT's count), 19 (Claude's) | **20** |
 
+## From nothing, in another field
+
+Museum labels and wall texts, January 2027: one round, 14 agents, about 40 minutes, 3.4 million tokens. 307 findings became 256 claims on 22 pages, with one line in `AGENTS.md` and one sheet. Then a fresh session was asked only to review the draft texts of an invented museum room. It opened the base by itself and worked through it as the line says.
+
+Two such reviews were held against one made without a base, each pair by one Claude and one GPT that didn't know which was which: the one with the base was put first 3 times out of 4, every gap slight. The large faults were found either way. What the base added was grounds a curator can look up; the review without it noticed more of the draft's own gaps. A review took 168,000 tokens with the base and 82,000 without.
+
 ## What nobody asked about
 
 An AI at work asks about what it noticed. To see what that leaves out, agents read all 992 claims beside a plan and named the 15 that matter most. Asking had missed 5 to 7 of them on most plans, 36 in six reviews. Two ways were tried to bring those:
@@ -85,4 +91,4 @@ Of 36 claims from the base on escape rooms, held against their sources, 31 said 
 
 ## Limits
 
-These were small trials: AI readers, one or two reviews per way and piece, fourteen pieces in all (the three real rooms served in two comparisons), no reader from the trade. Everything since January rests on one base, the one on escape rooms. The base on fiction had been steered by another work of the same author before. Between the lookup and the base read by hand, chance plays a part too. Not tested: a base beyond a few thousand findings, and leading the research with tools other than Claude Code.
+These were small trials: AI readers, one or two reviews per way and piece, fifteen pieces in all (the three real rooms served in two comparisons), no reader from the trade. Apart from the museum labels, everything since January rests on one base, the one on escape rooms. The base on fiction had been steered by another work of the same author before. Between the lookup and the base read by hand, chance plays a part too. Not tested: a base beyond a few thousand findings, and leading the research with tools other than Claude Code.
