@@ -1,7 +1,7 @@
 {
   "name": "recursive-deep-research",
   "displayName": "Recursive Deep Research",
-  "description": "Deep research that goes after what you didn't know to ask. Name a subject: cheap agents search it in rounds, what one round finds steers the next, and you get a knowledge base in which every quote is checked against its saved source. Answers a single question the same way.",
+  "description": "Puts an expert in your workflow: Claude studies a field, including what you didn't know to ask. Name a subject: cheap agents search it in rounds, what one round finds steers the next, and you get a knowledge base in which every quote is checked against its saved source. Answers a single question the same way.",
   "author": {
     "name": "KimchiKing-Kr",
     "url": "https://github.com/KimchiKing-Kr"

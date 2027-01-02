@@ -1,13 +1,13 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "recursive-deep-research",
-  "description": "Deep research that goes after what you didn't know to ask.",
+  "description": "Puts an expert in your workflow: Claude studies a field, including what you didn't know to ask.",
   "owner": { "name": "KimchiKing-Kr", "url": "https://github.com/KimchiKing-Kr" },
   "plugins": [
     {
       "name": "recursive-deep-research",
       "source": "./",
-      "description": "Deep research that goes after what you didn't know to ask. Name a subject: cheap agents search it in rounds, what one round finds steers the next, and you get a knowledge base in which every quote is checked against its saved source. Answers a single question the same way.",
+      "description": "Puts an expert in your workflow: Claude studies a field, including what you didn't know to ask. Name a subject: cheap agents search it in rounds, what one round finds steers the next, and you get a knowledge base in which every quote is checked against its saved source. Answers a single question the same way.",
       "category": "research",
       "license": "MIT"
     }

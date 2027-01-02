@@ -43,6 +43,10 @@ Of 36 claims from the base on escape rooms, held against their sources, 31 said 
 
 44 tests of the script and of the plugin's own files, on Linux, macOS and Windows (one, about PDFs, is skipped on Windows): `node --test tests/*.mjs`.
 
+## What the base on escape rooms took
+
+78 agents in three rounds, under two hours, 17 million tokens, mostly Haiku's. 1,767 findings became 992 claims on 105 pages.
+
 ## Limits
 
 These were small trials: AI readers, one review per way and piece, six pieces, no reader from the trade. The base on fiction had been steered by another work of the same author before. Between the lookup and the base read by hand, chance plays a part too. Not tested: a base beyond a few thousand findings, and leading the research with tools other than Claude Code.

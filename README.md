@@ -3,11 +3,15 @@
 > [!WARNING]
 > **This shreds tokens. Only run it on work that is worth that much.** [How many?](#faq)
 
-**Search answers the question you ask. This goes after the ones you didn't know to ask.**
+**Put an expert in your workflow.**
 
-Name a subject. Dozens of cheap agents search it in rounds, and every round is steered by what the last one dug up: a word the trade uses, a book its people keep citing, a name that won't go away. What you get is a knowledge base in which every claim carries its quote and its source, and a Claude that works from it like someone who knows the field.
+Name a field, and Claude goes and studies it, including what you would never think to ask. After that you just say "review this", and it works like someone who knows the trade: who has tried this before, where it went wrong, what they did about it.
 
-**Blind-tested on escape-room plans: 85 of 96 pieces of evidence hit the exact point they were cited for. The same model on its own: 47.** [Numbers](#numbers)
+Shown a plan for an escape room that opens with a sheet of paper to fold, it said:
+
+> SCRAP's trial show, with about 400 people, had a final puzzle about where to fold a card that almost nobody could do. Ishii Masanobu, who designed the printed pieces, told 4Gamer in 2011 that it was judged too hard, and the card was changed to show where to fold. Yours comes first, where a stall costs more.
+
+SCRAP is the Japanese company known for its live escape games. Its designer had already built nearly the same puzzle and told an interviewer, in Japanese, how they fixed it. Nobody asked Claude to look for that. Without studying first, it saw the same risk but could cite only a general survey of escape rooms.
 
 [![test](https://github.com/KimchiKing-Kr/recursive-deep-research/actions/workflows/test.yml/badge.svg)](https://github.com/KimchiKing-Kr/recursive-deep-research/actions/workflows/test.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-2f6f5e.svg)](LICENSE) · [한국어](README.ko.md)
 
@@ -41,48 +45,32 @@ The first two leave a base, the last two one answer.
 
 </details>
 
-## Before / after
+## What an expert has that a search doesn't
 
-An escape room opens with a sheet of paper that has to be folded just right. Claude reviews the plan and sees the risk: players could get stuck right there. What can it back that up with?
+- **They know who has done it before.** Who built what, where it failed and how it was fixed, in the words of the person who said it, with the source.
+- **They know what to look at.** For each kind of work there is one sheet: the questions to put to it, and how it looks when it is right and when it is wrong. The sheets are tried on real, finished examples.
+- **They know where the trade disagrees.** Where advice conflicts, both sides stay, each with who says it.
+- **They know the field next door.** Studying escape rooms led to research on how people remember an experience, and that corrected advice the trade itself gives.
+- **They tell you when it is only their opinion.** Where nothing fits, Claude is told to say so, and the gap is where the next round of study begins.
 
-**On its own, from memory:**
+Judged blind, the reviews of unpublished fiction written this way came **first in 8 of 12 rankings** of four ways of reviewing. Claude on its own, free to search the web, came first in none. On escape-room plans, 85 of 96 pieces of evidence hit the exact point they were cited for, against 47 without. [Method, all results, limits](docs/benchmarks.md)
 
-> Nicholson's 2015 survey of 175 escape-room facilities separates sequential, open and path-based structures, and notes that open and path-based ones let more people work at once.
-
-**With a knowledge base on escape rooms:**
-
-> SCRAP's trial show, with about 400 people, had a final puzzle about where to fold a card that almost nobody could do. Ishii Masanobu, who designed the printed pieces, told 4Gamer in 2011 that it was judged too hard, and the card was changed to show where to fold. Yours comes first, where a stall costs more.
-
-Somebody had already built nearly the same puzzle, seen it defeat almost everyone at a trial show, and said how they fixed it, in an interview in Japanese. Nobody asked Claude to look for that. It was in the base.
-
-## Numbers
-
-The same model did the same work with and without the base. The judges, two Claudes and two GPTs, weren't told which was which.
-
-| | On its own | With the base |
-|---|---|---|
-| Evidence that fits the exact point it was cited for (escape-room plans) | 47 of 96 | **85 of 96** |
-| Ranked first by blind judges, out of four ways of reviewing (unpublished fiction; on its own it could search the web) | 0 of 12 | **8 of 12** |
-
-The base on escape rooms took 78 agents, three rounds and under two hours. Out came **992 claims on 105 pages**, drawn from 1,767 findings.
-
-Method, full results and limits: [docs/benchmarks.md](docs/benchmarks.md).
-
-## How it finds what you didn't ask for
+## How it studies a field
 
 - **A subject is enough.** No question, no outline, no list of subtopics. Working out what there is to ask is the first thing it does.
-- **Every round picks the next.** Words nobody here knew, works the sources lean on, questions every finder came back empty-handed on. That is the recursion.
-- **It leaves the subject on purpose.** Some agents follow a lead out into the crafts a field borrows from. The base on escape rooms ended up in research on how people remember an experience, and used it to correct advice the trade itself gives.
-- **Every quote is looked up in its saved page, by a script.** Before it goes into the base, a stronger model opens that page to see whether it really says so.
+- **Every round picks the next.** Words that were new to it, works the sources lean on, questions every finder came back empty-handed on. That is the recursion.
+- **It leaves the subject on purpose.** Some agents follow a lead out into the crafts a field borrows from.
+- **A script looks up every quote in its saved page,** and marks the ones whose page could not be saved. Before it goes into the base, a stronger model opens that page to see whether it really says so.
 - **A critic attacks the goal as well as the answer.** It asks whether this is the right thing to look for at all.
+- **It covers a lot of ground in two hours.** The base on escape rooms took 78 agents and three rounds: 992 claims on 105 pages, drawn from 1,767 findings.
 - **It never starts over.** `map.md` keeps what was searched, with which words, and what is still fog. Any later session goes on from there.
 - **Your own notes are the seed.** A list, a draft, class notes: it grows them, and checks what they say.
 
-## Once the base is there
+## How it works for you afterwards
 
-You go on asking as before: "review this". One line in your `AGENTS.md` or `CLAUDE.md` tells Claude when to open it, and the base stays out of its context until then:
+What it learned is kept as a knowledge base in which every claim carries its quote and its source. You go on asking as before: "review this". One line in your `AGENTS.md` or `CLAUDE.md` tells Claude when to open it, and the base stays out of its context until then:
 
-1. **A sheet for each kind of work**: the questions an expert would put to it, and how it looks when it is right and when it is wrong.
+1. **The sheet** for that kind of work. Claude looks at the work and settles what it has to say first; the sheet adds what it missed.
 2. **A lookup.** Claude decides what it has to say, then looks up evidence for all of it in one go, and gets a few claims for each point, with who said it in what words.
 
 So the base can grow far past what any model can read at once, and a review still reads only a sheet and a few claims. What Claude looked for and didn't find is where the next round begins: **the base grows where you use it.**
